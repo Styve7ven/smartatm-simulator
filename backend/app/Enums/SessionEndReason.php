@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Enums;
+
+enum SessionEndReason: string
+{
+    case USER_LOGOUT = 'USER_LOGOUT';
+    case CARD_EJECTED = 'CARD_EJECTED';
+    case INACTIVITY_TIMEOUT = 'INACTIVITY_TIMEOUT';
+    case SESSION_EXPIRED = 'SESSION_EXPIRED';
+    case SECURITY_VIOLATION = 'SECURITY_VIOLATION';
+    case ADMIN_TERMINATED = 'ADMIN_TERMINATED';
+    case SYSTEM_ERROR = 'SYSTEM_ERROR';
+}
