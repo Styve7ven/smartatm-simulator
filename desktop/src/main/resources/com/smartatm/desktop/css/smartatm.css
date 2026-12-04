@@ -1,0 +1,200 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : Dec 4, 2026, 7:31:35 PM
+    Author     : styve-ndabo
+*/
+
+/*
+
+    Ce fichier sera réutilisé dans tous les écrans : authentification, clavier PIN, menu principal, retrait, dépôt et historique.
+
+*/
+
+/* ==========================================
+   SMARTATM DESIGN SYSTEM
+   ========================================== */
+
+.root {
+
+    -atm-background: #101D30;
+    -atm-surface: #16283E;
+    -atm-card: #223B57;
+    -atm-border: #334B65;
+
+    -atm-primary: #2563EB;
+    -atm-primary-hover: #1D4ED8;
+    -atm-accent: #93C5FD;
+
+    -atm-text: #F8FAFC;
+    -atm-muted: #94A3B8;
+
+    -atm-success: #4ADE80;
+    -atm-error: #F87171;
+    -atm-warning: #FBBF24;
+
+    -fx-font-family: "System";
+    -fx-background-color: -atm-background;
+    -fx-font-size: 14px;
+}
+
+/* Header and footer */
+
+.atm-header {
+    -fx-padding: 24 32;
+    -fx-border-color: transparent transparent
+                      -atm-border transparent;
+}
+
+.atm-footer {
+    -fx-padding: 18 32;
+    -fx-border-color: -atm-border transparent
+                      transparent transparent;
+}
+
+.brand-icon {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 14;
+    -fx-padding: 15;
+}
+
+.brand-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.brand-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -atm-accent;
+}
+
+/* Typography */
+
+.heading-xl {
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.heading-md {
+    -fx-font-size: 20px;
+    -fx-text-fill: -atm-text;
+}
+
+.text-muted {
+    -fx-text-fill: -atm-muted;
+}
+
+.text-accent {
+    -fx-text-fill: -atm-accent;
+}
+
+.text-small {
+    -fx-font-size: 12px;
+}
+
+/* Icons */
+
+.icon-accent {
+    -fx-icon-color: -atm-accent;
+}
+
+.icon-white {
+    -fx-icon-color: -atm-text;
+}
+
+.icon-success {
+    -fx-icon-color: -atm-success;
+}
+
+/* Connection status */
+
+.status-online {
+    -fx-text-fill: -atm-success;
+    -fx-font-weight: bold;
+}
+
+.status-offline {
+    -fx-text-fill: -atm-error;
+    -fx-font-weight: bold;
+}
+
+.status-checking {
+    -fx-text-fill: -atm-warning;
+}
+
+/* Primary button */
+
+.button-primary {
+
+    -fx-background-color: -atm-primary;
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 18 30;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 14;
+}
+
+.button-primary:hover {
+    -fx-background-color: -atm-primary-hover;
+}
+
+.button-primary:pressed {
+    -fx-background-color: #1E40AF;
+}
+
+.button-primary:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Language buttons */
+
+.button-language {
+
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 8;
+
+    -fx-text-fill: -atm-muted;
+    -fx-padding: 10 22;
+    -fx-cursor: hand;
+}
+
+.button-language:hover {
+    -fx-background-color: -atm-surface;
+}
+
+.button-language-active {
+
+    -fx-background-color: -atm-card;
+    -fx-border-color: -atm-accent;
+    -fx-text-fill: -atm-text;
+}
+
+/* Card reader */
+
+.card-reader {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 24;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 24;
+    -fx-padding: 24;
+}
+
+.card-slot {
+    -fx-background-color: #07111F;
+    -fx-background-radius: 8;
+    -fx-border-color: -atm-success;
+    -fx-border-radius: 8;
+}
+
+

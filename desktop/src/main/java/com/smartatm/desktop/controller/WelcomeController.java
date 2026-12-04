@@ -1,0 +1,317 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.smartatm.desktop.controller;
+
+/**
+ *
+ * @author styve-ndabo
+ */
+
+import com.smartatm.desktop.config.AppConfig;
+import com.smartatm.desktop.service.HealthService;
+
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.paint.Color;
+import javafx.util.Duration;
+
+import org.kordamp.ikonli.javafx.FontIcon;
+
+/**
+  Ce contrôleur gère quatre fonctionnalités :
+    - Vérification périodique de la disponibilité du backend.
+    - Activation ou désactivation du bouton d'insertion de carte.
+    - Animation de la carte bancaire.
+    - Changement de langue français/anglais.
+    * 
+ * @author styve-ndabo
+ */
+
+public class WelcomeController {
+    @FXML private Label connectionLabel;
+    @FXML private Label terminalLabel;
+    @FXML private Label versionLabel;
+
+    @FXML private Label welcomeTitle;
+    @FXML private Label welcomeSubtitle;
+    @FXML private Label instructionLabel;
+
+    @FXML private FontIcon connectionIcon;
+    @FXML private FontIcon cardIcon;
+
+    @FXML private Button insertCardButton;
+    @FXML private Button frenchButton;
+    @FXML private Button englishButton;
+    
+    private final HealthService healthService =
+            new HealthService();
+
+    private Timeline healthTimeline;
+    private TranslateTransition cardAnimation;
+
+    private boolean online = false;
+    private boolean checking = false;
+    private boolean french = true;
+    private boolean disposed = false;
+    
+    @FXML
+    public void initialize() {
+
+        terminalLabel.setText(AppConfig.TERMINAL_ID);
+
+        versionLabel.setText(
+                "v" + AppConfig.APP_VERSION
+        );
+
+        startCardAnimation();
+        startHealthMonitoring();
+    }
+    
+    private void startCardAnimation() {
+
+        cardAnimation = new TranslateTransition(
+                Duration.millis(1400),
+                cardIcon
+        );
+
+        cardAnimation.setFromY(5);
+        cardAnimation.setToY(-8);
+        cardAnimation.setAutoReverse(true);
+
+        cardAnimation.setCycleCount(
+                Animation.INDEFINITE
+        );
+
+        cardAnimation.play();
+    }
+    
+    private void startHealthMonitoring() {
+
+        checkConnection();
+
+        healthTimeline = new Timeline(
+                new KeyFrame(
+                    Duration.seconds(
+                        AppConfig.HEALTH_CHECK_INTERVAL
+                    ),
+                    event -> checkConnection()
+                )
+        );
+
+        healthTimeline.setCycleCount(
+                Animation.INDEFINITE
+        );
+
+        healthTimeline.play();
+    }
+    
+    private void checkConnection() {
+
+        if (checking || disposed) {
+            return;
+        }
+
+        checking = true;
+
+        healthService.checkHealth()
+                .whenComplete((response, error) -> {
+
+                    Platform.runLater(() -> {
+
+                        checking = false;
+
+                        if (disposed) {
+                            return;
+                        }
+
+                        online = error == null
+                                && response != null
+                                && response.isOnline();
+
+                        updateConnectionStatus();
+                    });
+                });
+    }
+    
+     private void updateConnectionStatus() {
+
+        connectionLabel.getStyleClass().removeAll(
+                "status-online",
+                "status-offline",
+                "status-checking"
+        );
+
+        if (online) {
+
+            connectionLabel.setText(
+                    french ? "En ligne" : "Online"
+            );
+
+            connectionLabel.getStyleClass()
+                    .add("status-online");
+
+            connectionIcon.setIconLiteral(
+                    "mdi2w-wifi"
+            );
+
+            connectionIcon.setIconColor(
+                    Color.web("#4ADE80")
+            );
+
+        } else {
+
+            connectionLabel.setText(
+                    french ? "Hors ligne" : "Offline"
+            );
+
+            connectionLabel.getStyleClass()
+                    .add("status-offline");
+
+            connectionIcon.setIconLiteral(
+                    "mdi2w-wifi-off"
+            );
+
+            connectionIcon.setIconColor(
+                    Color.web("#F87171")
+            );
+        }
+
+        insertCardButton.setDisable(!online);
+    }
+     
+     @FXML
+    private void handleInsertCard() {
+
+        if (!online) {
+            return;
+        }
+
+        Alert alert = new Alert(
+                Alert.AlertType.INFORMATION
+        );
+
+        alert.setTitle("SmartATM");
+
+        alert.setHeaderText(
+                french
+                    ? "Carte insérée"
+                    : "Card inserted"
+        );
+
+        alert.setContentText(
+                french
+                    ? "Le module d'authentification PIN sera ajouté à la prochaine étape."
+                    : "PIN authentication will be added in the next phase."
+        );
+
+        alert.showAndWait();
+    }
+    
+    @FXML
+    private void handleFrench() {
+
+        french = true;
+
+        welcomeTitle.setText(
+                "Bienvenue chez Smart Bank"
+        );
+
+        welcomeSubtitle.setText(
+                "Votre banque, à portée de main."
+        );
+
+        instructionLabel.setText(
+                "Veuillez insérer votre carte bancaire pour commencer."
+        );
+
+        insertCardButton.setText(
+                "Insérer ma carte"
+        );
+
+        updateLanguageButtons();
+        refreshLocalizedStatus();
+    }
+
+    
+     @FXML
+    private void handleEnglish() {
+
+        french = false;
+
+        welcomeTitle.setText(
+                "Welcome to Smart Bank"
+        );
+
+        welcomeSubtitle.setText(
+                "Your bank, at your fingertips."
+        );
+
+        instructionLabel.setText(
+                "Please insert your bank card to get started."
+        );
+
+        insertCardButton.setText(
+                "Insert my card"
+        );
+
+        updateLanguageButtons();
+        refreshLocalizedStatus();
+    }
+    
+    private void updateLanguageButtons() {
+
+        frenchButton.getStyleClass().remove(
+                "button-language-active"
+        );
+
+        englishButton.getStyleClass().remove(
+                "button-language-active"
+        );
+
+        Button activeButton = french
+                ? frenchButton
+                : englishButton;
+
+        activeButton.getStyleClass().add(
+                "button-language-active"
+        );
+    }
+
+    private void refreshLocalizedStatus() {
+
+        if (checking && connectionLabel
+                .getStyleClass()
+                .contains("status-checking")) {
+
+            connectionLabel.setText(
+                french ? "Connexion..." : "Connecting..."
+            );
+
+        } else {
+            updateConnectionStatus();
+        }
+    }
+
+    public void dispose() {
+
+        disposed = true;
+
+        if (healthTimeline != null) {
+            healthTimeline.stop();
+        }
+
+        if (cardAnimation != null) {
+            cardAnimation.stop();
+        }
+    }
+}

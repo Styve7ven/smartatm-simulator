@@ -1,0 +1,25 @@
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Java and Maven
+**/target/
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+nbproject/private/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Database backups
+*.sql
+*.sql.gz
+*.tar.gz
+
