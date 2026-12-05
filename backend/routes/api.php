@@ -1,43 +1,91 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\AccountController;
+use App\Http\Controllers\Api\V1\AtmController;
+use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('v1')
+    ->name('api.v1.')
+    ->group(function () {
 
-/**
-  * Ce premier endpoint est important, car il permet à notre interface JavaFX d'afficher l'état de la connexion au backend. 
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | Public endpoints
+        |--------------------------------------------------------------------------
+        */
 
-Route::prefix('v1')->group(function () {
+        Route::get('/health', function () {
 
-    Route::get('/health', function () {
+            try {
+                DB::connection()->getPdo();
 
-        try {
-            DB::connection()->getPdo();
+                return response()->json([
+                    'application' => 'SmartATM API',
+                    'version' => config(
+                        'smartatm.version',
+                        '1.0.0'
+                    ),
+                    'status' => 'online',
+                    'database' => 'connected',
+                    'timestamp' => now()->toIso8601String(),
+                ]);
 
-            return response()->json([
-                'application' => 'SmartATM API',
-                'version' => '1.0.0',
-                'status' => 'online',
-                'database' => 'connected',
-                'timestamp' => now()->toIso8601String(),
-            ]);
+            } catch (\Exception $exception) {
 
-        } catch (\Exception $exception) {
+                return response()->json([
+                    'application' => 'SmartATM API',
+                    'version' => config(
+                        'smartatm.version',
+                        '1.0.0'
+                    ),
+                    'status' => 'degraded',
+                    'database' => 'disconnected',
+                    'timestamp' => now()->toIso8601String(),
+                ], 503);
+            }
 
-            return response()->json([
-                'application' => 'SmartATM API',
-                'version' => '1.0.0',
-                'status' => 'degraded',
-                'database' => 'disconnected',
-                'timestamp' => now()->toIso8601String(),
-            ], 503);
-        }
+        })->name('health');
+
+        Route::get(
+            '/atm/status',
+            [AtmController::class, 'status']
+        )->name('atm.status');
+
+        Route::post(
+            '/auth/login',
+            [AuthController::class, 'login']
+        )
+            ->middleware('throttle:atm-login')
+            ->name('auth.login');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Protected banking endpoints
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware([
+            'auth:sanctum',
+            'atm.session',
+        ])->group(function () {
+
+            Route::get(
+                '/auth/me',
+                [AuthController::class, 'me']
+            )->name('auth.me');
+
+            Route::post(
+                '/auth/logout',
+                [AuthController::class, 'logout']
+            )->name('auth.logout');
+
+            Route::get(
+                '/accounts',
+                [AccountController::class, 'index']
+            )->name('accounts.index');
+
+        });
+
     });
-
-});
-
