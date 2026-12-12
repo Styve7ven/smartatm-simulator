@@ -12,6 +12,7 @@ import com.smartatm.desktop.exception.ApiException;
 import com.smartatm.desktop.network.ApiClient;
 import com.smartatm.desktop.session.BankingSession;
 import com.smartatm.desktop.session.SessionManager;
+import com.smartatm.desktop.validation.BankingResponseValidator;
 
 import java.util.List;
 import java.util.Map;
@@ -44,65 +45,75 @@ public final class AccountService {
         final BankingSession current;
 
         try {
+
             current = sessionManager.requireSession();
+
         } catch (RuntimeException exception) {
+
             return CompletableFuture.failedFuture(exception);
         }
 
-        return apiClient.get(
-                "accounts",
-                current.token(),
-                new TypeReference<
-                        ApiResponse<List<AccountDto>>
-                >() {}
-        ).thenApply(response -> {
+        CompletableFuture<List<AccountDto>> operation =
+                apiClient.get(
+                        "accounts",
+                        current.token(),
+                        new TypeReference<
+                                ApiResponse<List<AccountDto>>
+                        >() {}
+                ).thenApply(response -> {
 
-            if (sessionManager.current().orElse(null)
-                    != current) {
+                    sessionManager.requireCurrentSession(current);
 
-                throw new IllegalStateException(
-                        "The local session has changed."
-                );
-            }
+                    if (response == null
+                            || response.data() == null) {
 
-            if (response == null
-                    || response.data() == null) {
+                        throw new ApiException(
+                                200,
+                                "INVALID_RESPONSE",
+                                "Missing account data.",
+                                Map.of()
+                        );
+                    }
 
-                throw new ApiException(
-                        200,
-                        "INVALID_RESPONSE",
-                        "Missing account data.",
-                        Map.of()
-                );
-            }
+                    BankingResponseValidator.validateAccounts(
+                            response.data()
+                    );
 
-            return List.copyOf(response.data());
+                    List<AccountDto> accounts =
+                            List.copyOf(response.data());
 
-        }).whenComplete((accounts, error) -> {
+                    sessionManager.requireCurrentSession(current);
 
-            if (error == null) {
-                return;
-            }
+                    return accounts;
 
-            Throwable cause = error;
+                }).whenComplete((accounts, error) -> {
 
-            while (cause instanceof CompletionException
-                    && cause.getCause() != null) {
+                    if (error == null) {
 
-                cause = cause.getCause();
-            }
+                        return;
+                    }
 
-            if (cause instanceof ApiException apiError
-                    && (
-                        apiError.isUnauthorized()
-                        || apiError.isForbidden()
-                        || "ATM_UNAVAILABLE".equals(
-                                apiError.getCode()
-                        )
-                    )) {
+                    Throwable cause = error;
 
-                sessionManager.clearIfCurrent(current);
-            }
-        });
+                    while (cause instanceof CompletionException
+                            && cause.getCause() != null) {
+
+                        cause = cause.getCause();
+                    }
+
+                    if (cause instanceof ApiException apiError
+                            && (
+                                apiError.isUnauthorized()
+                                || apiError.isForbidden()
+                                || "ATM_UNAVAILABLE".equals(
+                                        apiError.getCode()
+                                )
+                            )) {
+
+                        sessionManager.clearIfCurrent(current);
+                    }
+                });
+
+        return operation.copy();
     }
 }

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane
+    xmlns="http://javafx.com/javafx/21"
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="com.smartatm.desktop.controller.CardSelectionController"
+    stylesheets="@../css/smartatm.css"
+    prefWidth="1200"
+    prefHeight="800">
+
+    <top>
+
+        <HBox alignment="CENTER_LEFT"
+              spacing="16"
+              styleClass="atm-header">
+
+            <StackPane styleClass="brand-icon">
+
+                <FontIcon
+                    iconLiteral="mdi2b-bank"
+                    iconSize="36"
+                    styleClass="icon-accent"/>
+
+            </StackPane>
+
+            <VBox spacing="3">
+
+                <Label text="SMART BANK"
+                       styleClass="brand-title"/>
+
+                <Label text="SELF-SERVICE BANKING"
+                       styleClass="brand-subtitle"/>
+
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <VBox alignment="CENTER_RIGHT"
+                  spacing="6">
+
+                <Label text="SMART ATM"
+                       styleClass="text-accent"/>
+
+                <Label fx:id="terminalLabel"
+                       text="ATM-001"
+                       styleClass="text-muted"/>
+
+            </VBox>
+
+        </HBox>
+
+    </top>
+
+    <center>
+
+        <ScrollPane
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            styleClass="atm-scroll">
+
+            <content>
+
+                <VBox alignment="CENTER"
+                      spacing="20">
+
+                    <padding>
+                        <Insets top="24"
+                                right="24"
+                                bottom="24"
+                                left="24"/>
+                    </padding>
+
+                    <VBox alignment="CENTER"
+                          spacing="8">
+
+                        <Label
+                            fx:id="titleLabel"
+                            text="Sélectionnez votre carte"
+                            styleClass="heading-xl"
+                            wrapText="true"/>
+
+                        <Label
+                            fx:id="subtitleLabel"
+                            text="Choisissez une carte bancaire pour continuer."
+                            styleClass="text-muted"
+                            wrapText="true"/>
+
+                    </VBox>
+
+                    <VBox alignment="CENTER"
+                          spacing="18">
+
+                        <HBox
+                            fx:id="cardsRowOne"
+                            alignment="CENTER"
+                            spacing="18"/>
+
+                        <HBox
+                            fx:id="cardsRowTwo"
+                            alignment="CENTER"
+                            spacing="18"/>
+
+                    </VBox>
+
+                    <Label
+                        fx:id="selectedCardLabel"
+                        text="Aucune carte sélectionnée"
+                        styleClass="selection-info"/>
+
+                    <Button
+                        fx:id="continueButton"
+                        text="Continuer"
+                        prefWidth="340"
+                        prefHeight="58"
+                        disable="true"
+                        onAction="#handleContinue"
+                        styleClass="button-primary">
+
+                        <graphic>
+
+                            <FontIcon
+                                iconLiteral="mdi2a-arrow-right"
+                                iconSize="24"
+                                styleClass="icon-white"/>
+
+                        </graphic>
+
+                    </Button>
+
+                    <Button
+                        fx:id="cancelButton"
+                        text="Annuler et éjecter la carte"
+                        prefWidth="340"
+                        onAction="#handleCancel"
+                        styleClass="button-cancel"/>
+
+                </VBox>
+
+            </content>
+
+        </ScrollPane>
+
+    </center>
+
+    <bottom>
+
+        <HBox alignment="CENTER_LEFT"
+              spacing="10"
+              styleClass="atm-footer">
+
+            <FontIcon
+                iconLiteral="mdi2s-shield-check"
+                iconSize="22"
+                styleClass="icon-success"/>
+
+            <Label text="Secure Banking Experience"
+                   styleClass="text-muted"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="versionLabel"
+                   text="v1.0.0"
+                   styleClass="text-muted"/>
+
+        </HBox>
+
+    </bottom>
+
+</BorderPane>

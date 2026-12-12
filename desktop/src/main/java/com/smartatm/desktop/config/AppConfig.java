@@ -38,6 +38,15 @@ public class AppConfig {
 
     public static final int HEALTH_CHECK_INTERVAL = 10;
 
+    public static final Duration SHUTDOWN_TIMEOUT =
+        Duration.ofSeconds(22);
+
+    public static final Duration SESSION_MONITOR_INTERVAL =
+        Duration.ofSeconds(1);
+
+    public static final Duration SESSION_WARNING_THRESHOLD =
+            Duration.ofSeconds(30);
+
     private AppConfig() {
     }
 }

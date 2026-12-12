@@ -10,6 +10,12 @@ package com.smartatm.desktop.controller;
  */
 
 import com.smartatm.desktop.config.AppConfig;
+import com.smartatm.desktop.context.ApplicationContext;
+import com.smartatm.desktop.i18n.Language;
+import com.smartatm.desktop.navigation.NavigationManager;
+import com.smartatm.desktop.navigation.Screen;
+import com.smartatm.desktop.navigation.ScreenController;
+import java.io.IOException;
 import com.smartatm.desktop.service.HealthService;
 
 import javafx.animation.Animation;
@@ -33,11 +39,46 @@ import org.kordamp.ikonli.javafx.FontIcon;
     - Activation ou désactivation du bouton d'insertion de carte.
     - Animation de la carte bancaire.
     - Changement de langue français/anglais.
-    * 
+    *
  * @author styve-ndabo
  */
 
-public class WelcomeController {
+public class WelcomeController
+        implements ScreenController {
+
+    private ApplicationContext context;
+
+    private NavigationManager navigation;
+
+    @Override
+    public void configure(
+            ApplicationContext context,
+            NavigationManager navigation
+    ) {
+        this.context = context;
+        this.navigation = navigation;
+    }
+
+    @Override
+    public void onEnter() {
+
+        disposed = false;
+
+        if (context.getLanguageManager().isFrench()) {
+            handleFrench();
+        } else {
+            handleEnglish();
+        }
+
+        startCardAnimation();
+        startHealthMonitoring();
+    }
+
+    @Override
+    public void onExit() {
+        dispose();
+    }
+
     @FXML private Label connectionLabel;
     @FXML private Label terminalLabel;
     @FXML private Label versionLabel;
@@ -52,7 +93,7 @@ public class WelcomeController {
     @FXML private Button insertCardButton;
     @FXML private Button frenchButton;
     @FXML private Button englishButton;
-    
+
     private final HealthService healthService =
             new HealthService();
 
@@ -63,7 +104,7 @@ public class WelcomeController {
     private boolean checking = false;
     private boolean french = true;
     private boolean disposed = false;
-    
+
     @FXML
     public void initialize() {
 
@@ -73,10 +114,8 @@ public class WelcomeController {
                 "v" + AppConfig.APP_VERSION
         );
 
-        startCardAnimation();
-        startHealthMonitoring();
     }
-    
+
     private void startCardAnimation() {
 
         cardAnimation = new TranslateTransition(
@@ -94,7 +133,7 @@ public class WelcomeController {
 
         cardAnimation.play();
     }
-    
+
     private void startHealthMonitoring() {
 
         checkConnection();
@@ -114,7 +153,7 @@ public class WelcomeController {
 
         healthTimeline.play();
     }
-    
+
     private void checkConnection() {
 
         if (checking || disposed) {
@@ -142,7 +181,7 @@ public class WelcomeController {
                     });
                 });
     }
-    
+
      private void updateConnectionStatus() {
 
         connectionLabel.getStyleClass().removeAll(
@@ -188,39 +227,50 @@ public class WelcomeController {
 
         insertCardButton.setDisable(!online);
     }
-     
+
      @FXML
     private void handleInsertCard() {
 
-        if (!online) {
+        if (!online || disposed) {
             return;
         }
 
-        Alert alert = new Alert(
-                Alert.AlertType.INFORMATION
-        );
+        try {
 
-        alert.setTitle("SmartATM");
+            context.ejectCard();
 
-        alert.setHeaderText(
-                french
-                    ? "Carte insérée"
-                    : "Card inserted"
-        );
+            navigation.navigateTo(
+                    Screen.CARD_SELECTION
+            );
 
-        alert.setContentText(
-                french
-                    ? "Le module d'authentification PIN sera ajouté à la prochaine étape."
-                    : "PIN authentication will be added in the next phase."
-        );
+        } catch (IOException exception) {
 
-        alert.showAndWait();
+            Alert alert = new Alert(
+                    Alert.AlertType.ERROR
+            );
+
+            alert.setTitle("SmartATM");
+
+            alert.setHeaderText(
+                    french
+                        ? "Erreur de navigation"
+                        : "Navigation error"
+            );
+
+            alert.showAndWait();
+        }
     }
-    
+
     @FXML
     private void handleFrench() {
 
         french = true;
+
+        if (context != null) {
+
+            context.getLanguageManager()
+                    .setLanguage(Language.FRENCH);
+        }
 
         welcomeTitle.setText(
                 "Bienvenue chez Smart Bank"
@@ -242,11 +292,17 @@ public class WelcomeController {
         refreshLocalizedStatus();
     }
 
-    
+
      @FXML
     private void handleEnglish() {
 
         french = false;
+
+        if (context != null) {
+
+            context.getLanguageManager()
+                    .setLanguage(Language.ENGLISH);
+        }
 
         welcomeTitle.setText(
                 "Welcome to Smart Bank"
@@ -267,7 +323,7 @@ public class WelcomeController {
         updateLanguageButtons();
         refreshLocalizedStatus();
     }
-    
+
     private void updateLanguageButtons() {
 
         frenchButton.getStyleClass().remove(

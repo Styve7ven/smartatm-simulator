@@ -11,8 +11,11 @@ import com.smartatm.desktop.dto.CustomerDto;
 import com.smartatm.desktop.dto.LoginResponse;
 import com.smartatm.desktop.dto.SessionDto;
 import com.smartatm.desktop.dto.SessionResponse;
+import com.smartatm.desktop.exception.ApiException;
+import com.smartatm.desktop.validation.BankingResponseValidator;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -31,32 +34,30 @@ public record BankingSession(
 
     public BankingSession {
 
-        if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException(
-                    "A valid token is required."
-            );
-        }
+        BankingResponseValidator.validateToken(token);
 
-        Objects.requireNonNull(session);
-        Objects.requireNonNull(customer);
-        Objects.requireNonNull(card);
-        Objects.requireNonNull(terminal);
+        BankingResponseValidator.validateSession(session);
+
+        BankingResponseValidator.validateCustomer(customer);
+
+        BankingResponseValidator.validateCard(card);
+
+        BankingResponseValidator.validateTerminal(terminal);
+
+        BankingResponseValidator.validateAccounts(accounts);
 
         accounts = List.copyOf(accounts);
     }
 
     public static BankingSession fromLogin(
-            LoginResponse response
+        LoginResponse response
     ) {
+
         Objects.requireNonNull(response);
 
-        if (!"Bearer".equalsIgnoreCase(
+        BankingResponseValidator.validateTokenType(
                 response.tokenType()
-        )) {
-            throw new IllegalArgumentException(
-                    "Unsupported token type."
-            );
-        }
+        );
 
         return new BankingSession(
                 response.token(),
@@ -69,19 +70,12 @@ public record BankingSession(
     }
 
     public BankingSession refreshed(
-            SessionResponse response
+        SessionResponse response
     ) {
 
-        if (!Objects.equals(
-                session.uuid(),
-                response.session().uuid()
-        )) {
-            throw new IllegalArgumentException(
-                    "Session identifier mismatch."
-            );
-        }
+        Objects.requireNonNull(response);
 
-        return new BankingSession(
+        BankingSession updated = new BankingSession(
                 token,
                 response.session(),
                 response.customer(),
@@ -89,6 +83,30 @@ public record BankingSession(
                 response.terminal(),
                 response.accounts()
         );
+
+        if (!Objects.equals(
+                session.uuid(),
+                updated.session().uuid()
+        ) || !Objects.equals(
+                customer.customerNumber(),
+                updated.customer().customerNumber()
+        ) || !Objects.equals(
+                card.maskedNumber(),
+                updated.card().maskedNumber()
+        ) || !Objects.equals(
+                terminal.code(),
+                updated.terminal().code()
+        )) {
+
+            throw new ApiException(
+                    200,
+                    "INVALID_BANKING_DATA",
+                    "Banking session identity mismatch.",
+                    Map.of()
+            );
+        }
+
+        return updated;
     }
 
     public Optional<AccountDto> defaultAccount() {

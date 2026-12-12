@@ -8,11 +8,11 @@ import com.smartatm.desktop.dto.LoginResponse;
 import com.smartatm.desktop.dto.SessionResponse;
 import com.smartatm.desktop.exception.ApiException;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
-
 /**
  *
  * @author styve-ndabo
@@ -26,6 +26,8 @@ public final class SessionManager {
     private long absoluteDeadline;
     private long idleDeadline;
 
+    private long generation;
+
     public SessionManager() {
         this(System::nanoTime);
     }
@@ -34,12 +36,19 @@ public final class SessionManager {
         this.nanoTime = Objects.requireNonNull(nanoTime);
     }
 
+    public synchronized long generation() {
+
+        return generation;
+    }
+
     public synchronized BankingSession open(
-            LoginResponse response
+        LoginResponse response
     ) {
 
         BankingSession session =
                 BankingSession.fromLogin(response);
+
+        generation++;
 
         currentSession = session;
 
@@ -49,11 +58,14 @@ public final class SessionManager {
     }
 
     public synchronized boolean refresh(
-            BankingSession expected,
-            SessionResponse response
+        BankingSession expected,
+        SessionResponse response
     ) {
 
-        if (currentSession != expected) {
+        if (expected == null
+                || currentSession != expected
+                || !isAuthenticated()) {
+
             return false;
         }
 
@@ -67,7 +79,7 @@ public final class SessionManager {
 
         updateDeadlines(updated);
 
-        // A refresh must never extend absolute lifetime.
+        // Never extend the absolute session lifetime.
         absoluteDeadline = Math.min(
                 previousAbsoluteDeadline,
                 absoluteDeadline
@@ -175,10 +187,12 @@ public final class SessionManager {
     }
 
     public synchronized boolean clearIfCurrent(
-            BankingSession expected
+        BankingSession expected
     ) {
 
-        if (currentSession != expected) {
+        if (expected == null
+                || currentSession != expected) {
+
             return false;
         }
 
@@ -189,9 +203,135 @@ public final class SessionManager {
 
     public synchronized void clear() {
 
+        generation++;
+
         currentSession = null;
 
         absoluteDeadline = 0;
+
         idleDeadline = 0;
+    }
+
+    public synchronized Optional<BankingSession> openIfGeneration(
+            long expectedGeneration,
+            LoginResponse response
+    ) {
+
+        if (generation != expectedGeneration
+                || currentSession != null) {
+
+            return Optional.empty();
+        }
+
+        return Optional.of(open(response));
+    }
+
+    public synchronized Optional<BankingSession> detach() {
+
+        BankingSession previous = currentSession;
+
+        clear();
+
+        return Optional.ofNullable(previous);
+    }
+
+    public synchronized Optional<BankingSession> detachIfCurrent(
+        BankingSession expected
+    ) {
+
+        if (expected == null || currentSession != expected) {
+
+            return Optional.empty();
+        }
+
+        return detach();
+    }
+
+    public synchronized boolean isCurrent(
+            BankingSession expected
+    ) {
+
+        return expected != null
+                && currentSession == expected;
+    }
+
+    public synchronized SessionSnapshot snapshot() {
+
+        long now = nanoTime.getAsLong();
+
+        boolean present = currentSession != null;
+
+        long absoluteRemaining = present
+                ? Math.max(0, absoluteDeadline - now)
+                : 0;
+
+        long idleRemaining = present
+                ? Math.max(0, idleDeadline - now)
+                : 0;
+
+        boolean absoluteExpired =
+                present && absoluteRemaining == 0;
+
+        boolean idleExpired =
+                present && idleRemaining == 0;
+
+        boolean authenticated =
+                present
+                && "ACTIVE".equals(
+                        currentSession.session().status()
+                )
+                && !absoluteExpired
+                && !idleExpired;
+
+        return new SessionSnapshot(
+                generation,
+                present,
+                authenticated,
+                absoluteExpired,
+                idleExpired,
+                TimeUnit.NANOSECONDS.toSeconds(
+                        absoluteRemaining
+                ),
+                TimeUnit.NANOSECONDS.toSeconds(
+                        idleRemaining
+                )
+        );
+    }
+
+    public synchronized BankingSession requireCurrentSession(
+        BankingSession expected
+    ) {
+
+        if (expected == null || currentSession != expected) {
+
+            throw new ApiException(
+                    409,
+                    "SESSION_CHANGED",
+                    "The local banking session has changed.",
+                    Map.of()
+            );
+        }
+
+        return requireSession();
+    }
+
+    public synchronized BankingSession refreshCurrentSession(
+        BankingSession expected,
+        SessionResponse response
+    ) {
+
+        requireCurrentSession(expected);
+
+        if (!refresh(expected, response)) {
+
+            throw new ApiException(
+                    409,
+                    "SESSION_CHANGED",
+                    "Unable to refresh the current banking session.",
+                    Map.of()
+            );
+        }
+
+        return requireSession();
     }
 }

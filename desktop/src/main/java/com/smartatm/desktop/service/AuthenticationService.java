@@ -23,6 +23,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.smartatm.desktop.session.TokenRevocationStatus;
+
+import java.util.HashSet;
+import java.util.Set;
+
 
 /**
  *
@@ -32,6 +37,17 @@ public final class AuthenticationService {
 
     private final ApiClient apiClient;
     private final SessionManager sessionManager;
+
+    private boolean shuttingDown;
+
+    private CompletableFuture<Void> authenticationCompletion =
+            CompletableFuture.completedFuture(null);
+
+    private Throwable pendingRevocationFailure;
+
+    private final Set<
+        CompletableFuture<TokenRevocationStatus>
+        > pendingRevocations = new HashSet<>();
 
     private final AtomicBoolean authenticating =
             new AtomicBoolean(false);
@@ -47,29 +63,36 @@ public final class AuthenticationService {
                 Objects.requireNonNull(sessionManager);
     }
 
-    public CompletableFuture<BankingSession> login(
-            String cardNumber,
-            String pin
+    public synchronized CompletableFuture<BankingSession> login(
+        String cardNumber,
+        String pin
     ) {
 
-        if (!authenticating.compareAndSet(false, true)) {
+        if (!beginAuthentication()) {
 
             return CompletableFuture.failedFuture(
                     new IllegalStateException(
-                            "Authentication already in progress."
+                            "Authentication unavailable or already in progress."
                     )
             );
         }
 
-        if (sessionManager.current().isPresent()) {
+        final long expectedGeneration;
 
-            authenticating.set(false);
+        synchronized (sessionManager) {
 
-            return CompletableFuture.failedFuture(
-                    new IllegalStateException(
-                            "Close the existing session first."
-                    )
-            );
+            if (sessionManager.current().isPresent()) {
+
+                finishAuthentication();
+
+                return CompletableFuture.failedFuture(
+                        new IllegalStateException(
+                                "Close the existing session first."
+                        )
+                );
+            }
+
+            expectedGeneration = sessionManager.generation();
         }
 
         LoginRequest request = new LoginRequest(
@@ -80,31 +103,141 @@ public final class AuthenticationService {
 
         try {
 
-            return apiClient.post(
-                    "auth/login",
-                    request,
-                    null,
-                    new TypeReference<
-                            ApiResponse<LoginResponse>
-                    >() {}
-            ).thenApply(response -> {
+            CompletableFuture<BankingSession> operation =
+                    apiClient.post(
+                            "auth/login",
+                            request,
+                            null,
+                            new TypeReference<
+                                    ApiResponse<LoginResponse>
+                            >() {}
+                    ).thenCompose(response -> {
 
-                LoginResponse data =
-                        requireData(response);
+                        LoginResponse data =
+                                requireData(response);
 
-                return sessionManager.open(data);
+                        final java.util.Optional<BankingSession> opened;
 
-            }).whenComplete((session, error) -> {
-                authenticating.set(false);
-            });
+                        try {
+
+                            validateLoginContext(request, data);
+
+                            opened = sessionManager.openIfGeneration(
+                                    expectedGeneration,
+                                    data
+                            );
+
+                        } catch (RuntimeException exception) {
+
+                            return revokeRejectedLogin(
+                                    data.token(),
+                                    exception
+                            );
+                        }
+
+                        if (opened.isPresent()) {
+
+                            return CompletableFuture.completedFuture(
+                                    opened.get()
+                            );
+                        }
+
+                        return revokeRejectedLogin(
+                                data.token(),
+                                new ApiException(
+                                        409,
+                                        "AUTHENTICATION_CANCELLED",
+                                        "Authentication is no longer valid.",
+                                        Map.of()
+                                )
+                        );
+                    });
+
+            CompletableFuture<BankingSession> internalCompletion =
+                    operation.whenComplete((session, error) -> {
+
+                        finishAuthentication();
+                    });
+
+            // Protect the internal authentication lifecycle.
+            return internalCompletion.copy();
 
         } catch (RuntimeException exception) {
 
-            authenticating.set(false);
+            finishAuthentication();
 
-            return CompletableFuture.failedFuture(
-                    exception
+            return CompletableFuture.failedFuture(exception);
+        }
+    }
+
+    private CompletableFuture<BankingSession> revokeRejectedLogin(
+        String token,
+        RuntimeException originalError
+    ) {
+
+        return revokeTracked(token)
+                .<BankingSession>thenApply(status -> {
+
+                    if (status == TokenRevocationStatus.UNCONFIRMED) {
+
+                        throw new ApiException(
+                                503,
+                                "TOKEN_REVOCATION_UNCONFIRMED",
+                                "Remote token revocation could not be confirmed.",
+                                Map.of()
+                        );
+                    }
+
+                    throw originalError;
+                });
+    }
+
+    public synchronized
+        CompletableFuture<TokenRevocationStatus>
+        logoutWithStatus() {
+
+        var existing = sessionManager.detach();
+
+        if (existing.isEmpty()) {
+
+            return CompletableFuture.completedFuture(
+                    TokenRevocationStatus.NOT_REQUIRED
             );
+        }
+
+        return revokeTracked(
+                existing.get().token()
+        );
+    }
+
+    public synchronized
+        CompletableFuture<TokenRevocationStatus>
+        logoutIfCurrentWithStatus(
+                BankingSession expected
+        ) {
+
+        var detached =
+                sessionManager.detachIfCurrent(expected);
+
+        if (detached.isEmpty()) {
+
+            return CompletableFuture.completedFuture(
+                    TokenRevocationStatus.NOT_REQUIRED
+            );
+        }
+
+        return revokeTracked(
+                detached.get().token()
+        );
+    }
+
+    private synchronized void recordRevocationFailure(
+        Throwable error
+    ) {
+
+        if (pendingRevocationFailure == null) {
+
+            pendingRevocationFailure = error;
         }
     }
 
@@ -113,76 +246,150 @@ public final class AuthenticationService {
         final BankingSession current;
 
         try {
+
             current = sessionManager.requireSession();
+
         } catch (RuntimeException exception) {
+
             return CompletableFuture.failedFuture(exception);
         }
 
-        return apiClient.get(
-                "auth/me",
-                current.token(),
-                new TypeReference<
-                        ApiResponse<SessionResponse>
-                >() {}
-        ).thenApply(response -> {
+        CompletableFuture<BankingSession> operation =
+                apiClient.get(
+                        "auth/me",
+                        current.token(),
+                        new TypeReference<
+                                ApiResponse<SessionResponse>
+                        >() {}
+                ).thenApply(response -> {
 
-            SessionResponse data = requireData(response);
+                    SessionResponse data = requireData(response);
 
-            if (!sessionManager.refresh(current, data)) {
+                    return sessionManager.refreshCurrentSession(
+                            current,
+                            data
+                    );
 
-                throw new IllegalStateException(
-                        "The local session has changed."
-                );
-            }
+                }).whenComplete((session, error) -> {
 
-            return sessionManager.requireSession();
+                    if (isSessionRejected(error)) {
 
-        }).whenComplete((session, error) -> {
+                        sessionManager.clearIfCurrent(current);
+                    }
+                });
 
-            if (isSessionRejected(error)) {
-                sessionManager.clearIfCurrent(current);
-            }
-        });
+        return operation.copy();
+    }
+
+    private void validateLoginContext(
+        LoginRequest request,
+        LoginResponse response
+    ) {
+
+        if (response.terminal() == null
+                || !Objects.equals(
+                        request.terminalCode(),
+                        response.terminal().code()
+                )) {
+
+            throw new ApiException(
+                    200,
+                    "INVALID_BANKING_DATA",
+                    "ATM terminal identifier mismatch.",
+                    Map.of()
+            );
+        }
+
+        String cardNumber = request.cardNumber();
+
+        if (cardNumber == null
+                || !cardNumber.matches("[0-9]{16}")) {
+
+            throw new ApiException(
+                    200,
+                    "INVALID_BANKING_DATA",
+                    "Invalid requested card number.",
+                    Map.of()
+            );
+        }
+
+        String expectedMaskedNumber =
+                "**** **** **** "
+                + cardNumber.substring(cardNumber.length() - 4);
+
+        if (response.card() == null
+                || !expectedMaskedNumber.equals(
+                        response.card().maskedNumber()
+                )) {
+
+            throw new ApiException(
+                    200,
+                    "INVALID_BANKING_DATA",
+                    "Card identifier mismatch.",
+                    Map.of()
+            );
+        }
     }
 
     public CompletableFuture<Void> logout() {
 
-        var existing = sessionManager.current();
+        return logoutWithStatus()
+                .thenAccept(
+                        AuthenticationService::requireAcceptableRevocation
+                );
+    }
 
-        if (existing.isEmpty()) {
+    public CompletableFuture<Void> logoutIfCurrent(
+        BankingSession expected
+    ) {
 
-            return CompletableFuture.completedFuture(null);
+        return logoutIfCurrentWithStatus(expected)
+                .thenAccept(
+                        AuthenticationService::requireAcceptableRevocation
+                );
+    }
+
+    private static void requireAcceptableRevocation(
+        TokenRevocationStatus status
+    ) {
+
+        if (!status.isAcceptableForShutdown()) {
+
+            throw new ApiException(
+                    503,
+                    "TOKEN_REVOCATION_UNCONFIRMED",
+                    "Remote token revocation could not be confirmed.",
+                    Map.of()
+            );
         }
+    }
 
-        BankingSession current = existing.get();
+    public synchronized int pendingRevocationCount() {
 
-        // Clear sensitive data locally before network access.
-        sessionManager.clearIfCurrent(current);
+        return pendingRevocations.size();
+    }
 
-        return apiClient.post(
-                "auth/logout",
-                null,
-                current.token(),
-                new TypeReference<
-                        ApiResponse<LogoutResponse>
-                >() {}
-        ).handle((response, error) -> {
+    public synchronized CompletableFuture<Void>
+        awaitPendingRevocations() {
 
-            if (error != null) {
+        CompletableFuture<?>[] operations =
+                pendingRevocations.toArray(
+                        CompletableFuture<?>[]::new
+                );
 
-                Throwable cause = unwrap(error);
+        return CompletableFuture.allOf(operations)
+                .thenRun(() -> {
 
-                // An already rejected token cannot be reused.
-                if (cause instanceof ApiException apiError
-                        && apiError.isUnauthorized()) {
-                    return null;
-                }
+                    synchronized (this) {
 
-                throw new CompletionException(cause);
-            }
+                        if (pendingRevocationFailure != null) {
 
-            return null;
-        });
+                            throw new CompletionException(
+                                    pendingRevocationFailure
+                            );
+                        }
+                    }
+                }).copy();
     }
 
     public boolean isAuthenticating() {
@@ -239,5 +446,155 @@ public final class AuthenticationService {
         }
 
         return cause;
+    }
+
+    private CompletableFuture<TokenRevocationStatus> revokeToken(
+        String token
+    ) {
+
+        if (token == null || token.isBlank()) {
+
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException(
+                            "A valid token is required."
+                    )
+            );
+        }
+
+        try {
+
+            return apiClient.post(
+                    "auth/logout",
+                    null,
+                    token,
+                    new TypeReference<
+                            ApiResponse<LogoutResponse>
+                    >() {}
+            ).handle((response, error) -> {
+
+                if (error != null) {
+
+                    Throwable cause = unwrap(error);
+
+                    if (cause instanceof ApiException apiError
+                            && apiError.isUnauthorized()) {
+
+                        return TokenRevocationStatus
+                                .ALREADY_UNUSABLE;
+                    }
+
+                    throw new CompletionException(cause);
+                }
+
+                requireData(response);
+
+                return TokenRevocationStatus.CONFIRMED;
+            });
+
+        } catch (RuntimeException exception) {
+
+            return CompletableFuture.failedFuture(
+                    exception
+            );
+        }
+    }
+
+    private synchronized
+        CompletableFuture<TokenRevocationStatus>
+        revokeTracked(String token) {
+
+        CompletableFuture<TokenRevocationStatus> operation =
+                new CompletableFuture<>();
+
+        pendingRevocations.add(operation);
+
+        revokeToken(token).whenComplete((status, error) -> {
+
+            TokenRevocationStatus result;
+
+            synchronized (this) {
+
+                if (error != null) {
+
+                    recordRevocationFailure(
+                            new ApiException(
+                                    503,
+                                    "TOKEN_REVOCATION_UNCONFIRMED",
+                                    "Remote token revocation could not be confirmed.",
+                                    unwrap(error)
+                            )
+                    );
+
+                    result = TokenRevocationStatus.UNCONFIRMED;
+
+                } else {
+
+                    result = status;
+                }
+
+                pendingRevocations.remove(operation);
+            }
+
+            operation.complete(result);
+        });
+
+        return operation.copy();
+    }
+
+    private synchronized boolean beginAuthentication() {
+
+        if (shuttingDown
+                || !authenticating.compareAndSet(false, true)) {
+
+            return false;
+        }
+
+        authenticationCompletion =
+                new CompletableFuture<>();
+
+        return true;
+    }
+
+    private void finishAuthentication() {
+
+        CompletableFuture<Void> completion;
+
+        Throwable failure;
+
+        synchronized (this) {
+
+            completion = authenticationCompletion;
+
+            failure = pendingRevocationFailure;
+
+            authenticating.set(false);
+        }
+
+        if (failure == null) {
+
+            completion.complete(null);
+
+        } else {
+
+            completion.completeExceptionally(failure);
+        }
+    }
+
+    public synchronized CompletableFuture<Void> prepareShutdown() {
+
+        shuttingDown = true;
+
+        return authenticationCompletion.thenRun(() -> {
+
+            synchronized (this) {
+
+                if (pendingRevocationFailure != null) {
+
+                    throw new CompletionException(
+                            pendingRevocationFailure
+                    );
+                }
+            }
+        }).copy();
     }
 }

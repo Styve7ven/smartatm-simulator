@@ -13,6 +13,8 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.smartatm.desktop.config.AppConfig;
 import com.smartatm.desktop.dto.ApiResponse;
 import com.smartatm.desktop.exception.ApiException;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Map;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -66,6 +68,10 @@ public final class ApiClient {
                 .configure(
                         DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
                         false
+                )
+                .configure(
+                        DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+                        true
                 );
     }
 
@@ -180,59 +186,75 @@ public final class ApiClient {
     }
 
     private <T> T decodeResponse(
-            HttpResponse<String> response,
-            TypeReference<T> responseType
+        HttpResponse<String> response,
+        TypeReference<T> responseType
     ) {
 
         int status = response.statusCode();
 
         if (status < 200 || status >= 300) {
 
-            ApiResponse<Object> error;
-
-            try {
-                error = objectMapper.readValue(
-                        response.body(),
-                        new TypeReference<ApiResponse<Object>>() {}
-                );
-
-            } catch (JsonProcessingException exception) {
-
-                throw new ApiException(
-                        status,
-                        "HTTP_ERROR",
-                        "The server returned an unexpected response.",
-                        exception
-                );
-            }
-
-            throw new ApiException(
-                    status,
-                    error.code() == null
-                            ? "HTTP_ERROR"
-                            : error.code(),
-                    error.message() == null
-                            ? "The request failed."
-                            : error.message(),
-                    error.errors()
-            );
+            throw decodeHttpError(response);
         }
 
         try {
+
+            JsonNode root = objectMapper.readTree(
+                    response.body()
+            );
+
+            if (root == null
+                    || root.isNull()
+                    || root.isMissingNode()) {
+
+                throw invalidResponse(
+                        status,
+                        "The server returned an empty response."
+                );
+            }
+
+            boolean expectsEnvelope =
+                    objectMapper.getTypeFactory()
+                            .constructType(responseType.getType())
+                            .getRawClass() == ApiResponse.class;
+
+            if (expectsEnvelope) {
+
+                validateEnvelope(root, status);
+            }
+
             T result = objectMapper.readValue(
                     response.body(),
                     responseType
             );
 
-            if (result instanceof ApiResponse<?> envelope
-                    && !envelope.success()) {
+            if (result == null) {
 
-                throw new ApiException(
+                throw invalidResponse(
                         status,
-                        envelope.code(),
-                        envelope.message(),
-                        envelope.errors()
+                        "The decoded response is null."
                 );
+            }
+
+            if (result instanceof ApiResponse<?> envelope) {
+
+                if (!envelope.success()) {
+
+                    throw new ApiException(
+                            status,
+                            envelope.code(),
+                            envelope.message(),
+                            envelope.errors()
+                    );
+                }
+
+                if (envelope.data() == null) {
+
+                    throw invalidResponse(
+                            status,
+                            "Missing response data."
+                    );
+                }
             }
 
             return result;
@@ -246,6 +268,131 @@ public final class ApiClient {
                     exception
             );
         }
+    }
+
+    private void validateEnvelope(
+        JsonNode root,
+        int status
+    ) {
+
+        if (!root.isObject()) {
+
+            throw invalidResponse(
+                    status,
+                    "Expected a JSON response object."
+            );
+        }
+
+        JsonNode success = root.get("success");
+
+        if (success == null || !success.isBoolean()) {
+
+            throw invalidResponse(
+                    status,
+                    "Missing or invalid success property."
+            );
+        }
+
+        JsonNode code = root.get("code");
+
+        if (code == null
+                || !code.isTextual()
+                || code.asText().isBlank()) {
+
+            throw invalidResponse(
+                    status,
+                    "Missing or invalid response code."
+            );
+        }
+
+        JsonNode message = root.get("message");
+
+        if (message == null
+                || !message.isTextual()
+                || message.asText().isBlank()) {
+
+            throw invalidResponse(
+                    status,
+                    "Missing or invalid response message."
+            );
+        }
+
+        if (success.asBoolean()
+                && (!root.has("data")
+                    || root.get("data").isNull())) {
+
+            throw invalidResponse(
+                    status,
+                    "Missing response data."
+            );
+        }
+    }
+
+    private ApiException decodeHttpError(
+        HttpResponse<String> response
+    ) {
+
+        int status = response.statusCode();
+
+        try {
+
+            ApiResponse<Object> error =
+                    objectMapper.readValue(
+                            response.body(),
+                            new TypeReference<
+                                    ApiResponse<Object>
+                            >() {}
+                    );
+
+            if (error == null || error.success()) {
+
+                return new ApiException(
+                        status,
+                        "HTTP_ERROR",
+                        "The server returned an unexpected error response.",
+                        Map.of()
+                );
+            }
+
+            String code = error.code() == null
+                    || error.code().isBlank()
+                    ? "HTTP_ERROR"
+                    : error.code();
+
+            String message = error.message() == null
+                    || error.message().isBlank()
+                    ? "The request failed."
+                    : error.message();
+
+            return new ApiException(
+                    status,
+                    code,
+                    message,
+                    error.errors()
+            );
+
+        } catch (JsonProcessingException exception) {
+
+            return new ApiException(
+                    status,
+                    "HTTP_ERROR",
+                    "The server returned an unexpected response.",
+                    exception
+            );
+        }
+    }
+
+    private ApiException invalidResponse(
+        int status,
+        String message
+    ) {
+
+        return new ApiException(
+                status,
+                "INVALID_RESPONSE",
+                message,
+                Map.of()
+        );
     }
 
     private URI resolveEndpoint(String endpoint) {

@@ -14,11 +14,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
 
 /**
  *
@@ -84,6 +84,37 @@ class ApiClientTest {
                     }
                 }
         );
+    }
+
+    @Test
+    void emptyDataListRemainsValid() {
+
+        mockResponse(
+                "test",
+                200,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": []
+                }
+                """
+        );
+
+        ApiResponse<List<Object>> response = client.get(
+                "test",
+                null,
+                new TypeReference<
+                        ApiResponse<List<Object>>
+                >() {}
+        ).join();
+
+        assertTrue(response.success());
+
+        assertNotNull(response.data());
+
+        assertTrue(response.data().isEmpty());
     }
 
     @Test
@@ -166,7 +197,12 @@ class ApiClientTest {
                             "Bearer demo-token".equals(token);
 
                     byte[] body = """
-                            {"success":true,"data":"OK"}
+                            {
+                                "success": true,
+                                "code": "SUCCESS",
+                                "message": "OK",
+                                "data": "OK"
+                            }
                             """.getBytes(StandardCharsets.UTF_8);
 
                     exchange.sendResponseHeaders(
@@ -200,6 +236,7 @@ class ApiClientTest {
                 {
                     "success": true,
                     "code": "AUTHENTICATION_SUCCESS",
+                    "message": "Authentication successful.",
                     "data": "OK"
                 }
                 """
@@ -250,6 +287,277 @@ class ApiClientTest {
                         "demo-token",
                         new TypeReference<ApiResponse<Object>>() {}
                 )
+        );
+    }
+
+    private ApiException assertRejectedResponse(
+        int status,
+        String body,
+        String expectedCode
+    ) {
+
+        mockResponse("test", status, body);
+
+        CompletionException exception = assertThrows(
+                CompletionException.class,
+                () -> client.get(
+                        "test",
+                        null,
+                        new TypeReference<
+                                ApiResponse<Object>
+                        >() {}
+                ).join()
+        );
+
+        ApiException cause = assertInstanceOf(
+                ApiException.class,
+                exception.getCause()
+        );
+
+        assertEquals(
+                status,
+                cause.getStatusCode()
+        );
+
+        assertEquals(
+                expectedCode,
+                cause.getCode()
+        );
+
+        return cause;
+    }
+
+    @Test
+    void nullJsonResponseIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                "null",
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void emptyResponseIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                "",
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void emptyJsonObjectIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                "{}",
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void missingSuccessPropertyIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": "SmartATM"
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void nonBooleanSuccessPropertyIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": "true",
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": "SmartATM"
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void missingResponseCodeIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": true,
+                    "message": "OK",
+                    "data": "SmartATM"
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void missingResponseMessageIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "data": "SmartATM"
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void missingResponseDataIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "message": "OK"
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void nullResponseDataIsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": null
+                }
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void trailingJsonTokensAreRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": "SmartATM"
+                }
+                {}
+                """,
+                "INVALID_RESPONSE"
+        );
+    }
+
+    @Test
+    void nullUnauthorizedResponsePreservesHttpStatus() {
+
+        ApiException error = assertRejectedResponse(
+                401,
+                "null",
+                "HTTP_ERROR"
+        );
+
+        assertTrue(error.isUnauthorized());
+    }
+
+    @Test
+    void htmlServerErrorPreservesHttpStatus() {
+
+        assertRejectedResponse(
+                500,
+                "<html>Internal Server Error</html>",
+                "HTTP_ERROR"
+        );
+    }
+
+    @Test
+    void successfulEnvelopeWithHttpErrorIsRejected() {
+
+        assertRejectedResponse(
+                500,
+                """
+                {
+                    "success": true,
+                    "code": "SUCCESS",
+                    "message": "OK",
+                    "data": "SmartATM"
+                }
+                """,
+                "HTTP_ERROR"
+        );
+    }
+
+    @Test
+    void businessErrorWithHttp200IsRejected() {
+
+        assertRejectedResponse(
+                200,
+                """
+                {
+                    "success": false,
+                    "code": "ACCOUNT_INACTIVE",
+                    "message": "The account is inactive.",
+                    "errors": null
+                }
+                """,
+                "ACCOUNT_INACTIVE"
+        );
+    }
+
+    @Test
+    void directJsonResponseRemainsSupported() {
+
+        mockResponse(
+                "health",
+                200,
+                """
+                {
+                    "application": "SmartATM API",
+                    "status": "online",
+                    "database": "connected"
+                }
+                """
+        );
+
+        Map<String, Object> response = client.get(
+                "health",
+                null,
+                new TypeReference<Map<String, Object>>() {}
+        ).join();
+
+        assertEquals(
+                "online",
+                response.get("status")
+        );
+
+        assertEquals(
+                "connected",
+                response.get("database")
         );
     }
 }

@@ -302,4 +302,486 @@ class SessionManagerTest {
                 session.toString().contains("demo-token")
         );
     }
+
+    @Test
+    void generationChangesWhenSessionIsCleared() {
+
+        long previous = manager.generation();
+
+        manager.clear();
+
+        assertNotEquals(
+                previous,
+                manager.generation()
+        );
+    }
+
+    @Test
+    void matchingGenerationCanOpenSession() {
+
+        long generation = manager.generation();
+
+        var result = manager.openIfGeneration(
+                generation,
+                demoLogin()
+        );
+
+        assertTrue(result.isPresent());
+
+        assertTrue(manager.isAuthenticated());
+    }
+
+    @Test
+    void staleGenerationCannotOpenSession() {
+
+        long generation = manager.generation();
+
+        manager.clear();
+
+        var result = manager.openIfGeneration(
+                generation,
+                demoLogin()
+        );
+
+        assertTrue(result.isEmpty());
+
+        assertTrue(manager.current().isEmpty());
+
+        assertFalse(manager.isAuthenticated());
+    }
+
+    @Test
+    void conditionalOpenCannotReplaceActiveSession() {
+
+        BankingSession existing =
+                manager.open(demoLogin());
+
+        var result = manager.openIfGeneration(
+                manager.generation(),
+                demoLogin()
+        );
+
+        assertTrue(result.isEmpty());
+
+        assertSame(
+                existing,
+                manager.requireSession()
+        );
+    }
+
+    @Test
+    void detachReturnsSessionAndClearsLocalState() {
+
+        BankingSession existing =
+                manager.open(demoLogin());
+
+        var detached = manager.detach();
+
+        assertSame(
+                existing,
+                detached.orElseThrow()
+        );
+
+        assertTrue(manager.current().isEmpty());
+
+        assertFalse(manager.isAuthenticated());
+    }
+
+    @Test
+    void repeatedDetachCannotReturnSameToken() {
+
+        manager.open(demoLogin());
+
+        assertTrue(manager.detach().isPresent());
+
+        assertTrue(manager.detach().isEmpty());
+    }
+
+    @Test
+    void detachInvalidatesPendingAuthentication() {
+
+        long generation = manager.generation();
+
+        manager.detach();
+
+        assertTrue(
+                manager.openIfGeneration(
+                        generation,
+                        demoLogin()
+                ).isEmpty()
+        );
+    }
+
+    @Test
+    void refreshCannotReviveIdleExpiredSession() {
+
+        BankingSession current =
+                manager.open(demoLogin());
+
+        advance(121);
+
+        SessionResponse response =
+                new SessionResponse(
+                        current.session(),
+                        current.customer(),
+                        current.card(),
+                        current.terminal(),
+                        current.accounts()
+                );
+
+        assertFalse(
+                manager.refresh(current, response)
+        );
+
+        assertFalse(manager.isAuthenticated());
+
+        assertTrue(manager.isIdleExpired());
+    }
+
+    private com.smartatm.desktop.dto.LoginResponse
+        conditionalDetachFixture(String token) {
+
+        var now = java.time.OffsetDateTime.now();
+
+        return new com.smartatm.desktop.dto.LoginResponse(
+                token,
+                "Bearer",
+
+                new com.smartatm.desktop.dto.SessionDto(
+                        "conditional-detach-session",
+                        "ACTIVE",
+                        now,
+                        now.plusMinutes(10),
+                        600,
+                        120,
+                        120
+                ),
+
+                new com.smartatm.desktop.dto.CustomerDto(
+                        "CUS-000001",
+                        "Demo",
+                        "Customer",
+                        "Demo Customer"
+                ),
+
+                new com.smartatm.desktop.dto.CardDto(
+                        "**** **** **** 0001",
+                        "DEMO CUSTOMER",
+                        "12/29",
+                        "ACTIVE"
+                ),
+
+                new com.smartatm.desktop.dto.AtmDto(
+                        "ATM-001",
+                        "Smart Bank",
+                        "Goma",
+                        "ACTIVE",
+                        true,
+                        java.util.List.of("USD", "CDF")
+                ),
+
+                java.util.List.of()
+        );
+    }
+
+    @Test
+    void conditionalDetachRemovesMatchingSession() {
+
+        SessionManager manager = new SessionManager();
+
+        BankingSession session = manager.open(
+                conditionalDetachFixture("matching-token")
+        );
+
+        var detached = manager.detachIfCurrent(session);
+
+        assertTrue(detached.isPresent());
+
+        assertSame(session, detached.orElseThrow());
+
+        assertTrue(manager.current().isEmpty());
+    }
+
+    @Test
+    void conditionalDetachPreservesNewSession() {
+
+        SessionManager manager = new SessionManager();
+
+        BankingSession previous = manager.open(
+                conditionalDetachFixture("previous-token")
+        );
+
+        BankingSession current = manager.open(
+                conditionalDetachFixture("current-token")
+        );
+
+        long generation = manager.generation();
+
+        assertTrue(
+                manager.detachIfCurrent(previous).isEmpty()
+        );
+
+        assertTrue(manager.isCurrent(current));
+
+        assertEquals(generation, manager.generation());
+    }
+
+    @Test
+    void conditionalDetachRejectsNull() {
+
+        SessionManager manager = new SessionManager();
+
+        BankingSession current = manager.open(
+                conditionalDetachFixture("current-token")
+        );
+
+        assertTrue(
+                manager.detachIfCurrent(null).isEmpty()
+        );
+
+        assertTrue(manager.isCurrent(current));
+    }
+
+    @Test
+    void conditionalDetachInvalidatesGeneration() {
+
+        SessionManager manager = new SessionManager();
+
+        BankingSession session = manager.open(
+                conditionalDetachFixture("demo-token")
+        );
+
+        long generation = manager.generation();
+
+        manager.detachIfCurrent(session);
+
+        assertNotEquals(
+                generation,
+                manager.generation()
+        );
+
+        assertFalse(manager.isAuthenticated());
+    }
+    
+    
+    private SessionResponse refreshResponse(
+            BankingSession session
+    ) {
+
+        return new SessionResponse(
+                session.session(),
+                session.customer(),
+                session.card(),
+                session.terminal(),
+                session.accounts()
+        );
+    }
+
+    private void assertSessionError(
+            String expectedCode,
+            Runnable operation
+    ) {
+
+        ApiException exception = assertThrows(
+                ApiException.class,
+                operation::run
+        );
+
+        assertEquals(expectedCode, exception.getCode());
+    }
+
+    @Test
+    void currentValidSessionIsAccepted() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        assertSame(
+                current,
+                manager.requireCurrentSession(current)
+        );
+    }
+
+    @Test
+    void oldSessionIsRejected() {
+
+        BankingSession previous = manager.open(demoLogin());
+
+        BankingSession current = manager.open(demoLogin());
+
+        assertSessionError(
+                "SESSION_CHANGED",
+                () -> manager.requireCurrentSession(previous)
+        );
+
+        assertSame(current, manager.requireSession());
+    }
+
+    @Test
+    void nullExpectedSessionIsRejected() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        assertSessionError(
+                "SESSION_CHANGED",
+                () -> manager.requireCurrentSession(null)
+        );
+
+        assertSame(current, manager.requireSession());
+    }
+
+    @Test
+    void expiredCurrentSessionIsRejected() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        advance(600);
+
+        assertSessionError(
+                "SESSION_EXPIRED",
+                () -> manager.requireCurrentSession(current)
+        );
+    }
+
+    @Test
+    void idleExpiredCurrentSessionIsRejected() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        advance(120);
+
+        assertSessionError(
+                "SESSION_TIMEOUT",
+                () -> manager.requireCurrentSession(current)
+        );
+    }
+
+    @Test
+    void refreshCurrentSessionReturnsUpdatedSession() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        advance(30);
+
+        BankingSession updated =
+                manager.refreshCurrentSession(
+                        current,
+                        refreshResponse(current)
+                );
+
+        assertNotSame(current, updated);
+
+        assertSame(updated, manager.requireSession());
+
+        assertEquals(570, manager.remainingSeconds());
+
+        assertEquals(120, manager.idleRemainingSeconds());
+    }
+
+    @Test
+    void refreshCannotRestoreExpiredSession() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        advance(600);
+
+        assertSessionError(
+                "SESSION_EXPIRED",
+                () -> manager.refreshCurrentSession(
+                        current,
+                        refreshResponse(current)
+                )
+        );
+
+        assertFalse(manager.isAuthenticated());
+    }
+
+    @Test
+    void refreshCannotChangeCustomerIdentity() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        SessionResponse response = new SessionResponse(
+                current.session(),
+                new CustomerDto(
+                        "CUS-000002",
+                        "Another",
+                        "Customer",
+                        "Another Customer"
+                ),
+                current.card(),
+                current.terminal(),
+                current.accounts()
+        );
+
+        assertSessionError(
+                "INVALID_BANKING_DATA",
+                () -> manager.refreshCurrentSession(
+                        current,
+                        response
+                )
+        );
+
+        assertSame(current, manager.requireSession());
+    }
+
+    @Test
+    void refreshCannotChangeTerminalIdentity() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        SessionResponse response = new SessionResponse(
+                current.session(),
+                current.customer(),
+                current.card(),
+                new AtmDto(
+                        "ATM-002",
+                        "Smart Bank",
+                        "Goma",
+                        "ACTIVE",
+                        true,
+                        List.of("USD", "CDF")
+                ),
+                current.accounts()
+        );
+
+        assertSessionError(
+                "INVALID_BANKING_DATA",
+                () -> manager.refreshCurrentSession(
+                        current,
+                        response
+                )
+        );
+
+        assertSame(current, manager.requireSession());
+    }
+
+    @Test
+    void refreshCannotChangeCardIdentity() {
+
+        BankingSession current = manager.open(demoLogin());
+
+        SessionResponse response = new SessionResponse(
+                current.session(),
+                current.customer(),
+                new CardDto(
+                        "**** **** **** 0002",
+                        "DEMO CUSTOMER",
+                        "12/29",
+                        "ACTIVE"
+                ),
+                current.terminal(),
+                current.accounts()
+        );
+
+        assertSessionError(
+                "INVALID_BANKING_DATA",
+                () -> manager.refreshCurrentSession(
+                        current,
+                        response
+                )
+        );
+
+        assertSame(current, manager.requireSession());
+    }
+
 }

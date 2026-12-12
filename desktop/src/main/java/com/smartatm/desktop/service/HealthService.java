@@ -21,10 +21,10 @@ import java.util.concurrent.CompletionException;
  * @author styve-ndabo
  */
 public final class HealthService {
-    
+
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
-    
+
     public HealthService() {
 
         this.httpClient = HttpClient.newBuilder()

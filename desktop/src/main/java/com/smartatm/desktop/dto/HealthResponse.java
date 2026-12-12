@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  */
 
 /**
- * 
+ *
  * Nous utilisons un record Java pour représenter les données JSON retournées par Laravel.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
