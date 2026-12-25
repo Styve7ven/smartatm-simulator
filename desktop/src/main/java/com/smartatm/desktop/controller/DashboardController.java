@@ -43,6 +43,8 @@ public final class DashboardController
 
     @FXML private Button balanceButton;
 
+    @FXML private Button withdrawalButton;
+
     private ApplicationContext context;
 
     private NavigationManager navigation;
@@ -99,6 +101,11 @@ public final class DashboardController
         balanceButton.setText(tr(
                 "Consulter mon solde",
                 "Check my balance"
+        ));
+
+        withdrawalButton.setText(tr(
+                "Retirer de l'argent",
+                "Withdraw cash"
         ));
 
         accountsContainer.getChildren().clear();
@@ -322,6 +329,27 @@ public final class DashboardController
                         SessionTerminationReason.SECURITY_ERROR
                 );
             }
+        }
+    }
+
+    @FXML
+    private void handleWithdrawal() {
+
+        if (!active) {
+            return;
+        }
+
+        try {
+
+            navigation.navigateTo(Screen.WITHDRAWAL);
+
+        } catch (IOException | RuntimeException exception) {
+
+            exception.printStackTrace();
+
+            navigation.terminateSession(
+                    SessionTerminationReason.SECURITY_ERROR
+            );
         }
     }
 }

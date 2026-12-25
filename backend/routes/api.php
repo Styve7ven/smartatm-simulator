@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AtmController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\TransactionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -85,6 +86,16 @@ Route::prefix('v1')
                 '/accounts',
                 [AccountController::class, 'index']
             )->name('accounts.index');
+
+            Route::post(
+	        '/transactions/withdrawal',
+	        [TransactionController::class, 'withdrawal']
+	    )->name('transactions.withdrawal');
+
+	    Route::post(
+		'/transactions/withdrawal/reconcile',
+		[TransactionController::class, 'reconcileWithdrawal']
+	    )->name('transactions.withdrawal.reconcile');
 
         });
 

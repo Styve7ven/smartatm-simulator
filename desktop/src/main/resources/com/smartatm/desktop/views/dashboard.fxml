@@ -101,7 +101,7 @@
                                styleClass="text-muted"/>
 
                     </HBox>
-                    
+
                     <Button fx:id="balanceButton"
                             prefWidth="340"
                             prefHeight="54"
@@ -112,6 +112,24 @@
 
                             <FontIcon
                                 iconLiteral="mdi2w-wallet"
+                                iconSize="24"
+                                styleClass="icon-white"/>
+
+                        </graphic>
+
+                    </Button>
+
+                    <Button fx:id="withdrawalButton"
+                            prefWidth="340"
+                            prefHeight="54"
+                            onAction="#handleWithdrawal"
+                            disable="false"
+                            styleClass="button-primary">
+
+                        <graphic>
+
+                            <FontIcon
+                                iconLiteral="mdi2c-cash-minus"
                                 iconSize="24"
                                 styleClass="icon-white"/>
 

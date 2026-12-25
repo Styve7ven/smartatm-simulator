@@ -1,0 +1,81 @@
+/* SmartATM virtual dispenser */
+
+.wd-step-complete {
+    -fx-text-fill: -atm-success;
+    -fx-border-color: transparent transparent -atm-success transparent;
+}
+
+.wd-cash-housing {
+    -fx-background-color: #2C435C;
+    -fx-background-radius: 11 11 7 7;
+    -fx-border-color: #49627C;
+    -fx-border-radius: 11 11 7 7;
+    -fx-padding: 12 18;
+    -fx-min-height: 60;
+    -fx-max-width: 310;
+}
+
+.wd-cash-led {
+    -fx-background-color: -atm-success;
+    -fx-background-radius: 4;
+    -fx-pref-width: 125;
+    -fx-max-width: 125;
+    -fx-min-height: 4;
+    -fx-pref-height: 4;
+    -fx-max-height: 4;
+}
+
+.wd-cash-slot {
+    -fx-background-color: #0A121E;
+    -fx-background-radius: 6;
+    -fx-border-color: #1D2C3F;
+    -fx-border-radius: 6;
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-max-height: 24;
+}
+
+.wd-cash-stack {
+    -fx-min-height: 105;
+    -fx-pref-height: 116;
+    -fx-max-height: 116;
+    -fx-max-width: 290;
+}
+
+.wd-banknote {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-width: 2;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-padding: 6;
+    -fx-pref-width: 220;
+    -fx-max-width: 220;
+    -fx-pref-height: 76;
+    -fx-max-height: 76;
+}
+
+.wd-banknote-usd {
+    -fx-background-color: #B5CBA6;
+    -fx-border-color: #779B71;
+    -fx-text-fill: #294932;
+}
+
+.wd-banknote-cdf {
+    -fx-background-color: #C8BBDF;
+    -fx-border-color: #9D8CB6;
+    -fx-text-fill: #42335D;
+}
+
+.wd-denomination {
+    -fx-background-color: #101E30;
+    -fx-background-radius: 8;
+    -fx-border-color: #344B64;
+    -fx-border-radius: 8;
+    -fx-text-fill: -atm-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 12;
+}

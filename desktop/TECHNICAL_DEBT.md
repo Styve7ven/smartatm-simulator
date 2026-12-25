@@ -1,55 +1,127 @@
-# Markdown Cheat Sheet (Example File)
 
-This is a **generic Markdown template** showcasing essential formatting features.
+# SmartATM Simulator - Technical Debt
 
----
+## Purpose
 
-## 1. Headers
-# H1 (Largest)
-## H2
-### H3
-#### H4
-##### H5
-###### H6 (Smallest)
+This document tracks known limitations and deferred improvements
+identified during the development of SmartATM Simulator.
 
----
+The project follows an MVP-first approach. Non-blocking technical
+improvements may be deferred when they do not compromise the
+demonstration scope or the integrity of implemented transactions.
 
-## 2. Text Formatting
-- **Bold** (`**text**` or `__text__`)
-- *Italic* (`*text*` or `_text_`)
-- ~~Strikethrough~~ (`~~text~~`)
-- `Inline Code` (`` `code` ``)
-- > Blockquote (prefix with `>`)
+## Open Technical Debt
 
----
+### TD-001 - Persistent Uncertain Transactions
 
-## 3. Lists
-### Unordered List
-- Item 1
-- Item 2
-  - Nested Item (indent with 2 spaces)
+Priority: High
+Status: Deferred
 
-### Ordered List
-1. First item
-2. Second item
-   1. Nested item (indent with 3 spaces)
+Uncertain withdrawal operations are currently maintained in memory.
 
-### Task List
-- [x] Completed task
-- [ ] Pending task (`[ ]`)
+A complete application restart may result in the loss of local
+reconciliation context.
 
----
+Future improvement:
 
-## 4. Links
-- [Hyperlink](https://example.com) (`[text](url)`)
+- Introduce secure and persistent reconciliation records.
+- Restore pending operations after application restart.
+- Preserve original transaction identities and idempotency keys.
 
----
+### TD-002 - Multiple Uncertain Operations
 
-## 5. Code Blocks
-```java
-# Syntax-highlighted block (java)
-class HelloWorld {
-    public static main(String... args) {
-        System.out.println("Hello markdown");
-    }
-}
+Priority: Medium
+Status: Deferred
+
+The current recovery workflow is designed around a pending uncertain
+withdrawal.
+
+Future improvement:
+
+- Introduce a persistent registry of unresolved operations.
+- Support independent reconciliation of eligible operations.
+- Maintain strict customer and session isolation.
+
+### TD-003 - Virtual Cash Inventory
+
+Priority: Medium
+Status: Deferred
+
+Virtual cash dispensing assumes unlimited availability of supported
+banknote denominations.
+
+Future improvement:
+
+- Model ATM cash cassettes.
+- Track available banknotes.
+- Validate cash availability before withdrawal.
+- Simulate cassette replenishment.
+
+### TD-004 - Uncollected Cash Recovery
+
+Priority: High
+Status: Deferred
+
+Virtual cash collection is managed by the desktop workflow.
+
+There is no persistent physical-style cash delivery or cash retraction
+mechanism when the session expires or the application is interrupted
+after a confirmed debit.
+
+Future improvement:
+
+- Introduce a persistent cash delivery lifecycle.
+- Model uncollected cash and cash retraction.
+- Define reversal and recovery rules.
+
+### TD-005 - UI/UX Refinement
+
+Priority: Low
+Status: Deferred
+
+Minor graphical improvements remain possible.
+
+Future improvement:
+
+- Improve virtual banknote rendering.
+- Prevent text truncation on simulated banknotes.
+- Harmonize spacing, typography, and visual components.
+- Improve accessibility.
+
+### TD-006 - Receipt Generation
+
+Priority: Low
+Status: Deferred
+
+Transaction results and references are displayed on screen.
+
+Future improvement:
+
+- Generate virtual transaction receipts.
+- Support optional PDF export.
+- Simulate receipt printing.
+
+### TD-007 - Application Distribution
+
+Priority: Medium
+Status: Deferred
+
+The application is currently executed using the development
+environment.
+
+Future improvement:
+
+- Package the JavaFX application.
+- Provide reproducible environment configuration.
+- Document demonstration data initialization.
+- Provide installation and deployment instructions.
+
+## Resolution Strategy
+
+Technical debt will be reviewed after the first functional MVP.
+
+Transaction integrity, authentication security, and protection of
+confidential banking data remain mandatory throughout development.
+
+Production deployment is outside the current simulator scope and
+would require additional engineering and security validation.
