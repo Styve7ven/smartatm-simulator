@@ -44,6 +44,8 @@ public final class DashboardController
     @FXML private Button balanceButton;
 
     @FXML private Button withdrawalButton;
+    
+    @FXML private Button historyButton;
 
     private ApplicationContext context;
 
@@ -107,6 +109,11 @@ public final class DashboardController
                 "Retirer de l'argent",
                 "Withdraw cash"
         ));
+        
+        historyButton.setText(tr(
+                "Voir mes transactions",
+                "View my transactions"
+        ));
 
         accountsContainer.getChildren().clear();
 
@@ -129,7 +136,7 @@ public final class DashboardController
     }
 
     private VBox createAccountPreview(
-            AccountDto account
+        AccountDto account
     ) {
 
         Label title = new Label(
@@ -342,6 +349,36 @@ public final class DashboardController
         try {
 
             navigation.navigateTo(Screen.WITHDRAWAL);
+
+        } catch (IOException | RuntimeException exception) {
+
+            exception.printStackTrace();
+
+            navigation.terminateSession(
+                    SessionTerminationReason.SECURITY_ERROR
+            );
+        }
+    }
+    
+    @FXML
+    private void handleHistory() {
+
+        if (!active) {
+            return;
+        }
+
+        if (!context.getSessionManager().isAuthenticated()) {
+
+            navigation.terminateSession(
+                    SessionTerminationReason.SESSION_INVALID
+            );
+
+            return;
+        }
+
+        try {
+
+            navigation.navigateTo(Screen.HISTORY);
 
         } catch (IOException | RuntimeException exception) {
 

@@ -344,7 +344,7 @@ public final class CardSelectionController
         try {
 
             navigation.navigateTo(
-                    Screen.PIN_ENTRY
+                    Screen.WELCOME
             );
 
         } catch (IOException | RuntimeException exception) {

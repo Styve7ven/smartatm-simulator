@@ -91,7 +91,9 @@ class ScreenTest {
                 Screen.CARD_SELECTION,
                 Screen.PIN_ENTRY,
                 Screen.DASHBOARD,
-                Screen.BALANCE
+                Screen.BALANCE,
+                Screen.WITHDRAWAL,
+                Screen.HISTORY
         );
 
         for (Screen screen : implementedScreens) {
@@ -103,5 +105,14 @@ class ScreenTest {
                     "Missing FXML: " + screen.name()
             );
         }
+    }
+    
+    @Test
+    void historyResourcePathIsCorrect() {
+
+        assertEquals(
+                "/com/smartatm/desktop/views/history.fxml",
+                Screen.HISTORY.getResourcePath()
+        );
     }
 }

@@ -132,12 +132,11 @@
 
                     </Button>
 
-                    <Button
-                        fx:id="cancelButton"
-                        text="Annuler et éjecter la carte"
-                        prefWidth="340"
-                        onAction="#handleCancel"
-                        styleClass="button-cancel"/>
+                    <Button fx:id="cancelButton"
+                            text="Annuler et éjecter la carte"
+                            prefWidth="340"
+                            onAction="#handleCancel"
+                            styleClass="button-cancel"/>
 
                 </VBox>
 

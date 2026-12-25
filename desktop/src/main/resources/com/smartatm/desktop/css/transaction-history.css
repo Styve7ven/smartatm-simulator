@@ -1,0 +1,153 @@
+/* Transaction history extension of the SmartATM design system. */
+
+.history-header,
+.history-footer {
+    -fx-background-color: -atm-surface;
+    -fx-padding: 15 24;
+}
+
+.history-header {
+    -fx-border-color: transparent transparent -atm-border transparent;
+}
+
+.history-footer {
+    -fx-border-color: -atm-border transparent transparent transparent;
+}
+
+.history-brand-icon {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 12;
+    -fx-padding: 10;
+}
+
+.history-brand-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.history-timer {
+    -fx-min-width: 76;
+    -fx-alignment: center;
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 9;
+    -fx-border-color: transparent;
+    -fx-border-radius: 9;
+    -fx-padding: 11 13;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-accent;
+}
+
+.history-timer-warning {
+    -fx-background-color: #3C2F1A;
+    -fx-border-color: -atm-warning;
+    -fx-text-fill: -atm-warning;
+}
+
+.history-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.history-section-title,
+.history-state-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.history-row {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 12;
+    -fx-padding: 14 16;
+}
+
+.history-row-icon {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 10;
+    -fx-padding: 11;
+}
+
+.history-row-title {
+    -fx-text-fill: -atm-text;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.history-account {
+    -fx-text-fill: -atm-accent;
+    -fx-font-size: 13px;
+}
+
+.history-meta {
+    -fx-text-fill: -atm-muted;
+    -fx-font-size: 12px;
+}
+
+.history-amount {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.history-status {
+    -fx-background-color: rgba(74, 222, 128, 0.10);
+    -fx-background-radius: 6;
+    -fx-padding: 4 8;
+    -fx-text-fill: -atm-success;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.history-state {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 14;
+    -fx-padding: 42 24;
+}
+
+.history-primary,
+.history-secondary {
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-padding: 12 18;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-text-fill: -atm-text;
+    -fx-graphic-text-gap: 8;
+}
+
+.history-primary {
+    -fx-background-color: -atm-primary;
+    -fx-border-color: transparent;
+}
+
+.history-primary:hover {
+    -fx-background-color: -atm-primary-hover;
+}
+
+.history-secondary {
+    -fx-background-color: -atm-card;
+    -fx-border-color: -atm-border;
+}
+
+.history-secondary:hover {
+    -fx-border-color: -atm-accent;
+    -fx-background-color: #2B4764;
+}
+
+.history-primary:focused,
+.history-secondary:focused {
+    -fx-border-color: -atm-accent;
+}
+
+.history-primary:disabled,
+.history-secondary:disabled {
+    -fx-opacity: 0.45;
+}

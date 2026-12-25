@@ -136,6 +136,23 @@
                         </graphic>
 
                     </Button>
+                    
+                    <Button fx:id="historyButton"
+                            prefWidth="340"
+                            prefHeight="54"
+                            onAction="#handleHistory"
+                            styleClass="button-primary">
+
+                        <graphic>
+
+                            <FontIcon
+                                iconLiteral="mdi2c-clock-outline"
+                                iconSize="24"
+                                styleClass="icon-white"/>
+
+                        </graphic>
+
+                    </Button>
 
                     <Button fx:id="logoutButton"
                             prefWidth="340"

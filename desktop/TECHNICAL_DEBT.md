@@ -116,6 +116,21 @@ Future improvement:
 - Document demonstration data initialization.
 - Provide installation and deployment instructions.
 
+### TD-008 - Advanced Transaction History
+
+Priority: Low
+Status: Deferred
+
+Transaction history currently displays the 20 most recent
+authorized transactions.
+
+Future improvement:
+
+- Full transaction history pagination.
+- Filtering by date, currency, and transaction type.
+- Transaction reference search.
+- Statement export.
+
 ## Resolution Strategy
 
 Technical debt will be reviewed after the first functional MVP.

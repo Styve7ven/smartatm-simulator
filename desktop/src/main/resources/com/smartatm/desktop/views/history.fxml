@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.smartatm.desktop.controller.TransactionHistoryController"
+            stylesheets="@../css/smartatm.css, @../css/transaction-history.css"
+            prefWidth="1200"
+            prefHeight="800"
+            styleClass="history-root">
+
+    <top>
+        <HBox alignment="CENTER_LEFT"
+              spacing="14"
+              styleClass="history-header">
+            <StackPane styleClass="history-brand-icon">
+                <FontIcon iconLiteral="mdi2b-bank"
+                          iconSize="32"
+                          styleClass="icon-accent"/>
+            </StackPane>
+            <VBox spacing="3">
+                <Label text="SMART BANK" styleClass="history-brand-title"/>
+                <Label text="SELF-SERVICE BANKING" styleClass="brand-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox alignment="CENTER_RIGHT" spacing="4" minWidth="0">
+                <Label fx:id="cardLabel" styleClass="text-muted"/>
+                <Label fx:id="terminalLabel" styleClass="text-accent"/>
+            </VBox>
+            <Label fx:id="timerLabel" styleClass="history-timer"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    styleClass="atm-scroll">
+            <content>
+                <VBox alignment="TOP_CENTER" minWidth="0">
+                    <padding>
+                        <Insets top="24" right="24" bottom="24" left="24"/>
+                    </padding>
+                    <VBox maxWidth="1072" minWidth="0" spacing="16">
+                        <HBox alignment="CENTER_LEFT" spacing="16">
+                            <VBox minWidth="0" spacing="6" HBox.hgrow="ALWAYS">
+                                <Label fx:id="titleLabel"
+                                       wrapText="true"
+                                       styleClass="history-title"/>
+                                <Label fx:id="subtitleLabel"
+                                       wrapText="true"
+                                       styleClass="text-muted"/>
+                            </VBox>
+                            <Button fx:id="refreshButton"
+                                    onAction="#handleRefresh"
+                                    mnemonicParsing="false"
+                                    styleClass="history-secondary"/>
+                        </HBox>
+                        <Label fx:id="warningLabel"
+                               wrapText="true"
+                               visible="false"
+                               managed="false"
+                               styleClass="session-expiration-warning"/>
+                        <Label fx:id="summaryLabel"
+                               wrapText="true"
+                               visible="false"
+                               managed="false"
+                               styleClass="history-section-title"/>
+                        <VBox fx:id="transactionsContainer"
+                              minWidth="0"
+                              spacing="8"
+                              visible="false"
+                              managed="false"/>
+                        <VBox fx:id="stateCard"
+                              alignment="CENTER"
+                              spacing="13"
+                              styleClass="history-state">
+                            <ProgressIndicator fx:id="loadingIndicator"
+                                               maxWidth="42"
+                                               maxHeight="42"/>
+                            <Label fx:id="stateTitle"
+                                   wrapText="true"
+                                   textAlignment="CENTER"
+                                   styleClass="history-state-title"/>
+                            <Label fx:id="stateMessage"
+                                   wrapText="true"
+                                   textAlignment="CENTER"
+                                   maxWidth="520"
+                                   styleClass="text-muted"/>
+                            <Button fx:id="retryButton"
+                                    onAction="#handleRefresh"
+                                    mnemonicParsing="false"
+                                    visible="false"
+                                    managed="false"
+                                    styleClass="history-primary"/>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT"
+              spacing="12"
+              styleClass="history-footer">
+            <Button fx:id="backButton"
+                    onAction="#handleBack"
+                    mnemonicParsing="false"
+                    styleClass="history-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="mdi2a-arrow-left"
+                              iconSize="18"
+                              styleClass="icon-white"/>
+                </graphic>
+            </Button>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="logoutButton"
+                    onAction="#handleLogout"
+                    mnemonicParsing="false"
+                    styleClass="button-cancel"/>
+        </HBox>
+    </bottom>
+</BorderPane>

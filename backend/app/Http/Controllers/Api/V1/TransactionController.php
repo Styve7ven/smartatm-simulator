@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\WithdrawalRequest;
 use App\Http\Resources\Api\V1\TransactionResource;
 use App\Http\Requests\Api\V1\WithdrawalReconciliationRequest;
+use App\Services\Banking\TransactionHistoryService;
+use Illuminate\Http\Request;
 use App\Models\AtmSession;
 use App\Services\Banking\WithdrawalService;
 use App\Support\ApiResponse;
@@ -15,9 +17,26 @@ use Illuminate\Http\JsonResponse;
 class TransactionController extends Controller
 {
     public function __construct(
-        private readonly WithdrawalService $withdrawalService
-    ) {
-    }
+	    private readonly WithdrawalService $withdrawalService,
+	    private readonly TransactionHistoryService $transactionHistoryService
+	) {
+	}
+
+	public function index(Request $request): JsonResponse
+	{
+	    /** @var AtmSession $session */
+	    $session = $request->attributes->get('atm_session');
+
+	    $transactions = $this->transactionHistoryService
+		->recentFor($session);
+
+	    return ApiResponse::success(
+		data: TransactionResource::collection($transactions)
+		    ->resolve($request),
+		code: ApiCode::TRANSACTIONS_RETRIEVED,
+		message: 'Transaction history retrieved successfully.'
+	    )->header('Cache-Control', 'no-store, private');
+	}
 
     public function withdrawal(
         WithdrawalRequest $request

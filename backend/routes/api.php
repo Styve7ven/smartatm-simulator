@@ -87,6 +87,11 @@ Route::prefix('v1')
                 [AccountController::class, 'index']
             )->name('accounts.index');
 
+            Route::get(
+	        '/transactions',
+	        [TransactionController::class, 'index']
+	    )->name('transactions.index');
+
             Route::post(
 	        '/transactions/withdrawal',
 	        [TransactionController::class, 'withdrawal']

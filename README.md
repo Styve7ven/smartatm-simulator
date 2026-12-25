@@ -65,6 +65,10 @@ account balances, and transaction persistence.
 - Withdrawal amount and denomination validation
 - Transaction confirmation
 - Automatic balance synchronization
+- Secure transaction history
+- Consultation of the 20 latest transactions
+- Multi-currency transaction history
+- Transaction history refresh and network error recovery
 
 ### Transaction Reliability
 
@@ -127,10 +131,10 @@ The latest validated withdrawal milestone includes:
 
 | Test suite | Passed tests |
 |---|---:|
-| Laravel backend | 116 |
-| Java desktop unit and service tests | 224 |
+| Laravel backend | 126 |
+| Java desktop unit and service tests | 242 |
 | Java desktop integration tests | 9 |
-| Total | 349 |
+| Total | 377 |
 
 Run backend tests with:
 
@@ -153,7 +157,7 @@ mvn clean test
 - [x] Secure desktop authentication
 - [x] Balance consultation
 - [x] Cash withdrawal and virtual cash dispensing
-- [ ] Transaction history
+- [x] Transaction history
 - [ ] Virtual cash deposit
 - [ ] Final UI/UX improvements
 - [ ] Application packaging and distribution
