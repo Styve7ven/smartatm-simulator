@@ -44,7 +44,9 @@ public final class DashboardController
     @FXML private Button balanceButton;
 
     @FXML private Button withdrawalButton;
-    
+
+    @FXML private Button depositButton;
+
     @FXML private Button historyButton;
 
     private ApplicationContext context;
@@ -109,7 +111,12 @@ public final class DashboardController
                 "Retirer de l'argent",
                 "Withdraw cash"
         ));
-        
+
+        depositButton.setText(tr(
+                "Déposer de l'argent",
+                "Deposit cash"
+        ));
+
         historyButton.setText(tr(
                 "Voir mes transactions",
                 "View my transactions"
@@ -295,6 +302,7 @@ public final class DashboardController
         logoutButton.setDisable(true);
 
         balanceButton.setDisable(true);
+        depositButton.setDisable(true);
     }
 
     @FXML
@@ -359,7 +367,31 @@ public final class DashboardController
             );
         }
     }
-    
+
+    @FXML
+    private void handleDeposit() {
+
+        if (!active) {
+            return;
+        }
+
+        if (!context.getSessionManager().isAuthenticated()) {
+            navigation.terminateSession(
+                    SessionTerminationReason.SESSION_INVALID
+            );
+            return;
+        }
+
+        try {
+            navigation.navigateTo(Screen.DEPOSIT);
+        } catch (IOException | RuntimeException exception) {
+            exception.printStackTrace();
+            navigation.terminateSession(
+                    SessionTerminationReason.SECURITY_ERROR
+            );
+        }
+    }
+
     @FXML
     private void handleHistory() {
 

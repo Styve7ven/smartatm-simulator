@@ -149,9 +149,9 @@ public final class TransactionHistoryService {
             BankingSession current
     ) {
 
-        // Withdrawal is the only implemented financial operation for now.
+        // Only completed withdrawals and deposits are supported by the MVP.
         if (transaction == null
-                || !transaction.isWithdrawal()
+                || (!transaction.isWithdrawal() && !transaction.isDeposit())
                 || !transaction.isCompleted()
                 || transaction.reference() == null
                 || transaction.reference().isBlank()
@@ -180,10 +180,25 @@ public final class TransactionHistoryService {
                 || transaction.amount().signum() <= 0
                 || !validMoney(transaction.fee())
                 || !validMoney(transaction.balanceBefore())
-                || !validMoney(transaction.balanceAfter())
-                || transaction.balanceBefore()
-                        .subtract(transaction.totalDebit())
-                        .compareTo(transaction.balanceAfter()) != 0) {
+                || !validMoney(transaction.balanceAfter())) {
+            throw invalidResponse();
+        }
+
+        final BigDecimal expectedBalance;
+
+        if (transaction.isDeposit()) {
+            if (transaction.fee().compareTo(transaction.amount()) >= 0) {
+                throw invalidResponse();
+            }
+
+            expectedBalance = transaction.balanceBefore()
+                    .add(transaction.amount().subtract(transaction.fee()));
+        } else {
+            expectedBalance = transaction.balanceBefore()
+                    .subtract(transaction.totalDebit());
+        }
+
+        if (expectedBalance.compareTo(transaction.balanceAfter()) != 0) {
             throw invalidResponse();
         }
 

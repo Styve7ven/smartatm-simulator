@@ -282,6 +282,115 @@ class TransactionHistoryServiceTest {
         assertEquals("Bearer demo-token", authorization);
     }
 
+    private static String usdDeposit() {
+        return usdTransaction()
+                .replace("TXN-USD-001", "TXN-USD-DEP-001")
+                .replace("WITHDRAWAL", "DEPOSIT")
+                .replace("2400.00", "2600.00");
+    }
+
+    private static String cdfDeposit() {
+        return cdfTransaction()
+                .replace("TXN-CDF-001", "TXN-CDF-DEP-001")
+                .replace("WITHDRAWAL", "DEPOSIT")
+                .replace("4950000.00", "5050000.00");
+    }
+
+    @Test
+    void mixedHistoryReturnsDepositsAndWithdrawalsInServerOrder() throws Exception {
+        BankingSession current = openSession("demo-token");
+        responseBody = success(usdDeposit() + "," + cdfTransaction());
+        releaseResponse.countDown();
+
+        var transactions = service.getTransactions().get(5, TimeUnit.SECONDS);
+
+        assertEquals(2, transactions.size());
+        assertTrue(transactions.getFirst().isDeposit());
+        assertEquals("USD", transactions.getFirst().currency());
+        assertTrue(transactions.getLast().isWithdrawal());
+        assertEquals("CDF", transactions.getLast().currency());
+        assertSame(current, manager.requireSession());
+    }
+
+    @Test
+    void cdfDepositIsAccepted() throws Exception {
+        openSession("demo-token");
+        responseBody = success(cdfDeposit());
+        releaseResponse.countDown();
+
+        var transaction = service.getTransactions().get(5, TimeUnit.SECONDS).getFirst();
+
+        assertTrue(transaction.isDeposit());
+        assertEquals("CDF", transaction.currency());
+        assertEquals(new BigDecimal("5050000.00"), transaction.balanceAfter());
+    }
+
+    @Test
+    void depositWithFeeUsesNetCredit() throws Exception {
+        openSession("demo-token");
+        responseBody = success(usdDeposit()
+                .replace("\"fee\": \"0.00\"", "\"fee\": \"2.00\"")
+                .replace("2600.00", "2598.00"));
+        releaseResponse.countDown();
+
+        var transaction = service.getTransactions().get(5, TimeUnit.SECONDS).getFirst();
+
+        assertTrue(transaction.isDeposit());
+        assertEquals(new BigDecimal("2.00"), transaction.fee());
+        assertEquals(new BigDecimal("2598.00"), transaction.balanceAfter());
+    }
+
+    @Test
+    void invalidDepositAmountsAndBalancesAreRejected() {
+        BankingSession current = openSession("demo-token");
+        releaseResponse.countDown();
+
+        for (String invalid : List.of(
+                usdDeposit().replace("2600.00", "2400.00"),
+                usdDeposit().replace("2600.00", "2601.00"),
+                usdDeposit().replace("COMPLETED", "PENDING"),
+                usdDeposit().replace("\"amount\": \"100.00\"", "\"amount\": \"0.00\""),
+                usdDeposit().replace("\"amount\": \"100.00\"", "\"amount\": \"100.001\""),
+                usdDeposit().replace("\"fee\": \"0.00\"", "\"fee\": \"-1.00\""),
+                usdDeposit()
+                        .replace("\"fee\": \"0.00\"", "\"fee\": \"100.00\"")
+                        .replace("2600.00", "2500.00"),
+                usdDeposit()
+                        .replace("\"fee\": \"0.00\"", "\"fee\": \"101.00\"")
+                        .replace("2600.00", "2499.00")
+        )) {
+            responseBody = success(invalid);
+            assertFailure("INVALID_TRANSACTION_RESPONSE", service.getTransactions());
+            assertSame(current, manager.requireSession());
+        }
+    }
+
+    @Test
+    void depositFromForeignAccountIsRejected() {
+        BankingSession current = openSession("demo-token");
+        releaseResponse.countDown();
+
+        for (String invalid : List.of(
+                usdDeposit().replace("\"account_id\": 1", "\"account_id\": 999"),
+                usdDeposit().replace("****0001", "****9999"),
+                usdDeposit().replace("\"USD\"", "\"CDF\"")
+        )) {
+            responseBody = success(invalid);
+            assertFailure("INVALID_TRANSACTION_RESPONSE", service.getTransactions());
+            assertSame(current, manager.requireSession());
+        }
+    }
+
+    @Test
+    void duplicateReferenceAcrossTransactionTypesIsRejected() {
+        openSession("demo-token");
+        responseBody = success(usdDeposit().replace("TXN-USD-DEP-001", "TXN-USD-001")
+                + "," + usdTransaction());
+        releaseResponse.countDown();
+
+        assertFailure("INVALID_TRANSACTION_RESPONSE", service.getTransactions());
+    }
+
     @Test
     void emptyHistoryIsAccepted() throws Exception {
         openSession("demo-token");

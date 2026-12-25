@@ -260,8 +260,10 @@ public final class TransactionHistoryController implements ScreenController {
 
     private VBox createTransactionRow(TransactionDto transaction) {
 
+        boolean deposit = transaction.isDeposit();
+
         FontIcon icon = new FontIcon();
-        icon.setIconLiteral("mdi2c-cash-minus");
+        icon.setIconLiteral(deposit ? "mdi2w-wallet" : "mdi2c-cash-minus");
         icon.setIconSize(23);
         icon.getStyleClass().add("icon-accent");
 
@@ -269,7 +271,9 @@ public final class TransactionHistoryController implements ScreenController {
         iconBox.getStyleClass().add("history-row-icon");
 
         Label description = label(
-                tr("Retrait d'espèces", "Cash withdrawal"),
+                deposit
+                        ? tr("Dépôt d'espèces", "Cash deposit")
+                        : tr("Retrait d'espèces", "Cash withdrawal"),
                 "history-row-title"
         );
 
@@ -289,13 +293,19 @@ public final class TransactionHistoryController implements ScreenController {
         HBox.setHgrow(details, Priority.ALWAYS);
 
         Label amount = label(
-                "-" + MoneyFormatter.format(
-                        transaction.totalDebit(),
+                (deposit ? "+" : "-") + MoneyFormatter.format(
+                        deposit
+                                ? transaction.amount().subtract(transaction.fee())
+                                : transaction.totalDebit(),
                         transaction.currency(),
                         context.getLanguageManager().isFrench()
                 ),
                 "history-amount"
         );
+
+        if (deposit) {
+            amount.getStyleClass().add("history-amount-credit");
+        }
 
         amount.setWrapText(false);
         amount.setMinWidth(Label.USE_PREF_SIZE);

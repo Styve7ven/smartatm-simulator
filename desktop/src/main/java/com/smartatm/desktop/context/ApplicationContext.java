@@ -17,6 +17,7 @@ import com.smartatm.desktop.lifecycle.ApplicationShutdownManager;
 import com.smartatm.desktop.service.WithdrawalService;
 import com.smartatm.desktop.session.SessionMonitor;
 import com.smartatm.desktop.service.TransactionHistoryService;
+import com.smartatm.desktop.service.DepositService;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -43,6 +44,8 @@ public final class ApplicationContext {
 
     private final WithdrawalService withdrawalService;
     
+    private final DepositService depositService;
+
     private final TransactionHistoryService transactionHistoryService;
 
     private final AtmService atmService;
@@ -91,6 +94,11 @@ public final class ApplicationContext {
             sessionManager
         );
         
+        this.depositService = new DepositService(
+                apiClient,
+                sessionManager
+        );
+
         this.transactionHistoryService =
             new TransactionHistoryService(
                     apiClient,
@@ -154,6 +162,10 @@ public final class ApplicationContext {
         return withdrawalService;
     }
     
+    public DepositService getDepositService() {
+        return depositService;
+    }
+
     public TransactionHistoryService getTransactionHistoryService() {
         return transactionHistoryService;
     }

@@ -40,6 +40,33 @@ return [
 
         'default_currency' => 'USD',
 
+        'deposit' => [
+
+	    'USD' => [
+		'minimum' => '10.00',
+		'maximum' => '1000.00',
+		'multiple' => '10.00',
+		'fee' => '0.00',
+		'presets' => [20, 50, 100, 200, 300, 500],
+	    ],
+
+	    'CDF' => [
+		'minimum' => '5000.00',
+		'maximum' => '1000000.00',
+		'multiple' => '5000.00',
+		'fee' => '0.00',
+		'presets' => [
+		    10000,
+		    20000,
+		    50000,
+		    100000,
+		    200000,
+		    500000,
+		],
+	    ],
+
+	],
+
         'withdrawal' => [
 
 	    'USD' => [

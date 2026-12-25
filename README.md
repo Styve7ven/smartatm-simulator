@@ -63,26 +63,33 @@ account balances, and transaction persistence.
 - Cash withdrawal
 - Predefined and custom withdrawal amounts
 - Withdrawal amount and denomination validation
+- Virtual cash deposit
+- Banknote selection and deposit amount validation
+- Deposit confirmation and account credit
 - Transaction confirmation
 - Automatic balance synchronization
 - Secure transaction history
 - Consultation of the 20 latest transactions
-- Multi-currency transaction history
+- Unified multi-currency history of withdrawals and deposits
+- Signed transaction amounts with visually distinct credits and debits
 - Transaction history refresh and network error recovery
 
 ### Transaction Reliability
 
-- Idempotent withdrawal requests
-- Duplicate debit prevention
+- Idempotent withdrawal and deposit requests
+- Duplicate debit and duplicate credit prevention
 - Database transaction rollback
 - Network failure handling
-- Uncertain transaction reconciliation
+- Reconciliation of uncertain withdrawals and deposits
+- Recovery of eligible pending operations after reauthentication
+  during the same application process
 - Protection against stale session responses
 
 ### Virtual ATM Experience
 
 - Animated virtual cash dispensing
 - Banknote denomination calculation
+- Virtual cash insertion with banknote quantities and live totals
 - Cash collection confirmation
 - Transaction reference display
 - Responsive desktop layouts
@@ -127,14 +134,21 @@ mvn clean javafx:run
 
 ## Automated Testing
 
-The latest validated withdrawal milestone includes:
+Validation results for the cash deposit milestone:
 
-| Test suite | Passed tests |
-|---|---:|
-| Laravel backend | 126 |
-| Java desktop unit and service tests | 242 |
-| Java desktop integration tests | 9 |
-| Total | 377 |
+| Test suite | Passed | Skipped |
+|---|---:|---:|
+| Laravel backend (911 assertions) | 162 | 0 |
+| Java desktop ordinary tests | 299 | 0 |
+| Java desktop integration tests (standard run) | 0 | 9 |
+| Total (standard validation) | 461 | 9 |
+
+The standard Maven test run completed successfully with no failures
+or errors. The nine integration tests require a separate run with
+the test environment enabled and a running backend API.
+
+A separate integration test run successfully passed all nine tests,
+bringing the total number of validated tests to 470.
 
 Run backend tests with:
 
@@ -158,7 +172,7 @@ mvn clean test
 - [x] Balance consultation
 - [x] Cash withdrawal and virtual cash dispensing
 - [x] Transaction history
-- [ ] Virtual cash deposit
+- [x] Virtual cash deposit
 - [ ] Final UI/UX improvements
 - [ ] Application packaging and distribution
 
@@ -174,7 +188,8 @@ Non-blocking improvements and known limitations are documented in
 
 SmartATM Simulator is an educational and demonstration project.
 
-It does not connect to real banking networks or dispense physical cash.
+It does not connect to real banking networks or accept or dispense
+physical cash. All banknotes and banking operations are simulated.
 It is not intended for production banking environments.
 
 ## Author

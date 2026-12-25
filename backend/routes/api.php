@@ -102,6 +102,16 @@ Route::prefix('v1')
 		[TransactionController::class, 'reconcileWithdrawal']
 	    )->name('transactions.withdrawal.reconcile');
 
+	    Route::post(
+		'/transactions/deposit',
+		[TransactionController::class, 'deposit']
+	    )->name('transactions.deposit');
+
+	    Route::post(
+	        '/transactions/deposit/reconcile',
+	        [TransactionController::class, 'reconcileDeposit']
+	    )->name('transactions.deposit.reconcile');
+
         });
 
     });

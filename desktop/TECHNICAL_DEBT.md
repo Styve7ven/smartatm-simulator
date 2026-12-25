@@ -17,7 +17,8 @@ demonstration scope or the integrity of implemented transactions.
 Priority: High
 Status: Deferred
 
-Uncertain withdrawal operations are currently maintained in memory.
+The local reconciliation context for uncertain withdrawals and deposits
+is currently maintained in memory.
 
 A complete application restart may result in the loss of local
 reconciliation context.
@@ -33,8 +34,9 @@ Future improvement:
 Priority: Medium
 Status: Deferred
 
-The current recovery workflow is designed around a pending uncertain
-withdrawal.
+The current recovery workflow is designed around a single pending
+operation per transaction service (withdrawal or deposit).
+A unified registry of multiple unresolved operations is not implemented.
 
 Future improvement:
 
@@ -48,7 +50,8 @@ Priority: Medium
 Status: Deferred
 
 Virtual cash dispensing assumes unlimited availability of supported
-banknote denominations.
+banknote denominations. Virtual deposits do not update a persistent
+ATM cash inventory.
 
 Future improvement:
 
@@ -56,6 +59,7 @@ Future improvement:
 - Track available banknotes.
 - Validate cash availability before withdrawal.
 - Simulate cassette replenishment.
+- Track accepted virtual deposits separately from dispensable cash.
 
 ### TD-004 - Uncollected Cash Recovery
 
@@ -122,7 +126,7 @@ Priority: Low
 Status: Deferred
 
 Transaction history currently displays the 20 most recent
-authorized transactions.
+authorized transactions, including withdrawals and deposits.
 
 Future improvement:
 
@@ -130,6 +134,22 @@ Future improvement:
 - Filtering by date, currency, and transaction type.
 - Transaction reference search.
 - Statement export.
+
+### TD-009 - Virtual Deposit Hardware Lifecycle
+
+Priority: Medium
+Status: Deferred
+
+Cash insertion and denomination selection are simulated by the desktop
+application. The MVP does not model physical note validation, escrow,
+cash acceptance failures, or rejected banknote recovery.
+
+Future improvement:
+
+- Model a virtual cash acceptor and escrow lifecycle.
+- Simulate invalid or rejected banknotes.
+- Define persistent acceptance and recovery states independently of
+  the banking transaction result.
 
 ## Resolution Strategy
 

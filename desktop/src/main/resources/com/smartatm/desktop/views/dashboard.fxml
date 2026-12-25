@@ -136,7 +136,22 @@
                         </graphic>
 
                     </Button>
-                    
+
+                    <Button fx:id="depositButton"
+                            prefWidth="340"
+                            prefHeight="54"
+                            onAction="#handleDeposit"
+                            styleClass="button-primary">
+
+                        <graphic>
+                            <FontIcon
+                                iconLiteral="mdi2w-wallet"
+                                iconSize="24"
+                                styleClass="icon-white"/>
+                        </graphic>
+
+                    </Button>
+
                     <Button fx:id="historyButton"
                             prefWidth="340"
                             prefHeight="54"

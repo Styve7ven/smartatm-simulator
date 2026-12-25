@@ -94,6 +94,10 @@
     -fx-text-fill: -atm-text;
 }
 
+.history-amount.history-amount-credit {
+    -fx-text-fill: -atm-success;
+}
+
 .history-status {
     -fx-background-color: rgba(74, 222, 128, 0.10);
     -fx-background-radius: 6;

@@ -1,0 +1,118 @@
+/* SmartATM deposit: shared shell and buttons are provided by withdrawal.css. */
+
+.dp-step-complete {
+    -fx-text-fill: -atm-success;
+    -fx-border-color: -atm-success;
+}
+
+.dp-acceptor {
+    -fx-background-color: #2D435A;
+    -fx-background-radius: 11;
+    -fx-border-color: #48647C;
+    -fx-border-radius: 11;
+    -fx-padding: 10 18;
+}
+
+.dp-acceptor-light {
+    -fx-background-color: -atm-success;
+    -fx-background-radius: 3;
+}
+
+.dp-acceptor-slot {
+    -fx-background-color: #0A1320;
+    -fx-background-radius: 5;
+    -fx-border-color: #172538;
+    -fx-border-radius: 5;
+}
+
+.dp-banknote {
+    -fx-background-color: #C3D5B0;
+    -fx-background-radius: 5;
+    -fx-border-color: #809675;
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 5 8;
+}
+
+.dp-banknote-cdf {
+    -fx-background-color: #CEC1E0;
+    -fx-border-color: #9C8DB0;
+}
+
+.dp-banknote .label {
+    -fx-text-fill: #304239;
+    -fx-font-weight: bold;
+}
+
+.dp-banknote-cdf .label {
+    -fx-text-fill: #443753;
+}
+
+.dp-banknote-brand {
+    -fx-font-size: 11px;
+}
+
+.dp-banknote-count {
+    -fx-font-size: 14px;
+}
+
+.dp-note-card {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 10;
+    -fx-padding: 12;
+}
+
+.dp-note-value {
+    -fx-text-fill: -atm-accent;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.dp-quantity {
+    -fx-text-fill: -atm-text;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-min-width: 30;
+    -fx-alignment: center;
+}
+
+.dp-note-button {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 8;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -atm-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 19px;
+    -fx-min-width: 42;
+    -fx-min-height: 38;
+    -fx-padding: 3 10;
+    -fx-cursor: hand;
+}
+
+.dp-note-button:hover, .dp-note-button:focused {
+    -fx-border-color: -atm-accent;
+    -fx-background-color: #304D6C;
+}
+
+.dp-note-button:disabled {
+    -fx-opacity: 0.38;
+    -fx-cursor: default;
+}
+
+.dp-credit {
+    -fx-text-fill: -atm-success;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.dp-result-details {
+    -fx-background-color: -atm-background;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+    -fx-font-size: 15px;
+    -fx-text-fill: -atm-text;
+    -fx-line-spacing: 5px;
+}
