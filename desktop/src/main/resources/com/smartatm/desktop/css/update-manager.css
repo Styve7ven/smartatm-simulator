@@ -1,0 +1,101 @@
+/* Scoped to the update dialog. No banking screen styles are changed. */
+.update-manager-dialog {
+    -fx-background-color: -atm-background;
+    -fx-padding: 14 20 12 20;
+    -fx-font-family: "System";
+}
+.update-manager-dialog > .content {
+    -fx-padding: 0;
+}
+.update-manager-content {
+    -fx-background-color: -atm-background;
+}
+.update-manager-icon {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+}
+.update-manager-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+.update-manager-panel {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14;
+}
+.update-manager-version {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+.update-manager-new-version {
+    -fx-text-fill: -atm-accent;
+}
+.update-manager-strong {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+.update-manager-verified {
+    -fx-text-fill: -atm-success;
+    -fx-font-size: 13px;
+}
+.update-manager-notes {
+    -fx-text-fill: -atm-text;
+    -fx-highlight-fill: -atm-primary;
+    -fx-highlight-text-fill: -atm-text;
+    -fx-control-inner-background: -atm-surface;
+    -fx-background-color: -atm-border, -atm-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+}
+.update-manager-notes .content {
+    -fx-background-color: -atm-surface;
+    -fx-background-radius: 7;
+}
+.update-manager-notes:focused {
+    -fx-background-color: -atm-accent, -atm-surface;
+}
+.update-manager-progress {
+    -fx-pref-height: 9;
+    -fx-accent: -atm-primary;
+}
+.update-manager-progress > .track {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+}
+.update-manager-progress > .bar {
+    -fx-background-color: -atm-primary;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+}
+.update-manager-dialog .button-bar > .container {
+    -fx-padding: 12 0 0 0;
+}
+.update-manager-dialog .button-primary,
+.update-manager-dialog .update-later-button {
+    -fx-font-size: 14px;
+    -fx-padding: 12 20;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+}
+.update-manager-dialog .update-later-button {
+    -fx-background-color: -atm-card;
+    -fx-text-fill: -atm-text;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+.update-manager-dialog .update-later-button:hover {
+    -fx-border-color: -atm-accent;
+}
+.update-manager-dialog .update-later-button:focused {
+    -fx-border-color: -atm-accent;
+    -fx-border-width: 2;
+}

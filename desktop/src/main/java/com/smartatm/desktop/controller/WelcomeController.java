@@ -11,6 +11,9 @@ package com.smartatm.desktop.controller;
 
 import com.smartatm.desktop.config.AppConfig;
 import com.smartatm.desktop.updates.UpdateCheckResult;
+import com.smartatm.desktop.updates.ReleaseInfo;
+import com.smartatm.desktop.updates.UpdateManagerDialog;
+import com.smartatm.desktop.updates.UpdatePresentation;
 import com.smartatm.desktop.context.ApplicationContext;
 import com.smartatm.desktop.i18n.Language;
 import com.smartatm.desktop.navigation.NavigationManager;
@@ -28,6 +31,8 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
@@ -85,6 +90,7 @@ public class WelcomeController
     @FXML private Label terminalLabel;
     @FXML private Label versionLabel;
     @FXML private Label updateStatusLabel;
+    @FXML private Button updateDetailsButton;
 
     @FXML private Label welcomeTitle;
     @FXML private Label welcomeSubtitle;
@@ -103,6 +109,8 @@ public class WelcomeController
     private Timeline healthTimeline;
     private Timeline updateTimeline;
     private UpdateCheckResult updateResult;
+    private Dialog<ButtonType> updateDialog;
+    private ReleaseInfo displayedRelease;
     private boolean updateChecking;
     private long updateGeneration;
     private TranslateTransition cardAnimation;
@@ -148,6 +156,16 @@ public class WelcomeController
     }
 
     private void refreshUpdateStatus() {
+        boolean available = updateResult != null &&
+                updateResult.status() == UpdateCheckResult.Status.AVAILABLE;
+        updateDetailsButton.setVisible(available);
+        updateDetailsButton.setManaged(available);
+        updateDetailsButton.setText(french ? "Détails" : "Details");
+        if (updateDialog != null && (!available ||
+                !updateResult.release().equals(displayedRelease))) {
+            closeUpdateDialog();
+        }
+
         if (updateResult == null || updateResult.status()
                 == UpdateCheckResult.Status.UNSUPPORTED_PLATFORM) {
             updateStatusLabel.setVisible(false);
@@ -165,6 +183,45 @@ public class WelcomeController
         updateStatusLabel.setText(message);
         updateStatusLabel.setVisible(true);
         updateStatusLabel.setManaged(true);
+    }
+
+    @FXML
+    private void handleUpdateDetails() {
+        if (disposed || navigation.getCurrentScreen() != Screen.WELCOME
+                || context.getSelectedCard().isPresent()
+                || context.getSessionManager().current().isPresent()
+                || context.getApplicationShutdownManager().isShuttingDown()
+                || context.getSessionLifecycleManager().isTerminating()
+                || (updateDialog != null && updateDialog.isShowing())) {
+            return;
+        }
+
+        var presentation = UpdatePresentation.from(AppConfig.APP_VERSION, updateResult, french);
+        if (presentation.isEmpty()) return;
+
+        try {
+            var dialog = UpdateManagerDialog.create(
+                    updateDetailsButton.getScene().getWindow(), presentation.get());
+            displayedRelease = presentation.get().release();
+            updateDialog = dialog;
+            dialog.setOnHidden(event -> {
+                if (updateDialog == dialog) {
+                    updateDialog = null;
+                    displayedRelease = null;
+                }
+            });
+            dialog.show();
+        } catch (IOException | RuntimeException error) {
+            closeUpdateDialog();
+            updateStatusLabel.setText(french ? "Détails indisponibles" : "Details unavailable");
+        }
+    }
+
+    private void closeUpdateDialog() {
+        var dialog = updateDialog;
+        updateDialog = null;
+        displayedRelease = null;
+        if (dialog != null) dialog.close();
     }
 
     private void startCardAnimation() {
@@ -416,6 +473,7 @@ public class WelcomeController
         disposed = true;
         updateGeneration++;
         updateChecking = false;
+        closeUpdateDialog();
 
         if (updateTimeline != null) {
             updateTimeline.stop();

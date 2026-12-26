@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.smartatm.desktop.controller.UpdateManagerController"
+      spacing="10" fillWidth="true" styleClass="update-manager-content">
+    <padding>
+        <Insets top="3" right="4" bottom="4" left="4"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <StackPane styleClass="update-manager-icon">
+            <FontIcon iconLiteral="mdi2s-shield-check" iconSize="30" styleClass="icon-accent"/>
+        </StackPane>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="SMARTATM UPDATE MANAGER" styleClass="text-accent,text-small"/>
+            <Label fx:id="titleLabel" wrapText="true" styleClass="update-manager-title"/>
+        </VBox>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="update-manager-panel">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label fx:id="installedLabel" styleClass="text-muted"/>
+            <Label fx:id="installedVersionLabel" styleClass="update-manager-version"/>
+        </VBox>
+        <FontIcon iconLiteral="mdi2a-arrow-right" iconSize="24" styleClass="icon-accent"/>
+        <VBox spacing="5" alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+            <Label fx:id="availableLabel" styleClass="text-muted"/>
+            <Label fx:id="availableVersionLabel" styleClass="update-manager-version,update-manager-new-version"/>
+        </VBox>
+    </HBox>
+
+    <VBox spacing="7" styleClass="update-manager-panel">
+        <Label fx:id="packageLabel" styleClass="text-muted,text-small"/>
+        <Label fx:id="packageNameLabel" styleClass="update-manager-strong" wrapText="true"/>
+        <Label fx:id="packageSizeLabel" styleClass="text-muted" wrapText="true"/>
+        <HBox alignment="CENTER_LEFT" spacing="7">
+            <FontIcon iconLiteral="mdi2s-shield-check" iconSize="18" styleClass="icon-success"/>
+            <Label fx:id="verificationLabel" styleClass="update-manager-verified" wrapText="true"/>
+        </HBox>
+    </VBox>
+
+    <VBox spacing="6" VBox.vgrow="ALWAYS">
+        <Label fx:id="notesLabel" styleClass="update-manager-strong"/>
+        <TextArea fx:id="notesArea" editable="false" wrapText="true"
+                  prefRowCount="4" prefHeight="112" minHeight="64"
+                  maxHeight="Infinity" VBox.vgrow="ALWAYS"
+                  styleClass="update-manager-notes"/>
+    </VBox>
+
+    <VBox spacing="7">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label fx:id="statusLabel" wrapText="true"
+                   minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="text-muted"/>
+            <Label fx:id="progressLabel" styleClass="text-accent"/>
+        </HBox>
+        <ProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity"
+                     minHeight="9" prefHeight="9" maxHeight="9"
+                     styleClass="update-manager-progress"/>
+    </VBox>
+</VBox>

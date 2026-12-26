@@ -176,6 +176,12 @@
                    managed="false"
                    styleClass="text-accent"/>
 
+            <Button fx:id="updateDetailsButton"
+                    visible="false"
+                    managed="false"
+                    onAction="#handleUpdateDetails"
+                    styleClass="button-language"/>
+
             <Label fx:id="versionLabel"
                    styleClass="text-muted"/>
 
