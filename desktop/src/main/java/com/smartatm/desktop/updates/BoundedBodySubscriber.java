@@ -1,3 +1,7 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/UnitTests/JUnit5TestClass.java to edit this template
+ */
 package com.smartatm.desktop.updates;
 
 import java.io.ByteArrayOutputStream;
@@ -8,6 +12,11 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Flow;
+
+/**
+ *
+ * @author styve-ndabo
+ */
 
 /** Enforce the actual byte limit while streaming, regardless of Content-Length. */
 final class BoundedBodySubscriber implements HttpResponse.BodySubscriber<byte[]> {

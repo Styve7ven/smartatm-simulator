@@ -1,3 +1,7 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/UnitTests/JUnit5TestClass.java to edit this template
+ */
 package com.smartatm.desktop.updates;
 
 import com.smartatm.desktop.config.AppConfig;
@@ -14,6 +18,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import static com.smartatm.desktop.updates.UpdateCheckResult.Status.*;
+
+/**
+ *
+ * @author styve-ndabo
+ */
 
 /** Independent, unauthenticated check. No banking token or installer action. */
 public final class UpdateChecker {

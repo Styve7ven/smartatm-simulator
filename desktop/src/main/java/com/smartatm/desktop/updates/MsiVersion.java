@@ -1,6 +1,15 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/UnitTests/JUnit5TestClass.java to edit this template
+ */
 package com.smartatm.desktop.updates;
 
 import java.util.regex.Pattern;
+
+/**
+ *
+ * @author styve-ndabo
+ */
 
 /** Numeric MSI product version, independent of Java or backend versions. */
 public record MsiVersion(int major, int minor, int patch) implements Comparable<MsiVersion> {

@@ -1,4 +1,13 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/UnitTests/JUnit5TestClass.java to edit this template
+ */
 package com.smartatm.desktop.updates;
+
+/**
+ *
+ * @author styve-ndabo
+ */
 
 public record UpdateCheckResult(Status status, ReleaseInfo release) {
     public enum Status {
