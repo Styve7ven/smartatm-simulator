@@ -22,6 +22,16 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for(
+            'desktop-update-check',
+            fn (Request $request) => Limit::perMinute(30)->by($request->ip())
+        );
+
+        RateLimiter::for(
+            'desktop-update-download',
+            fn (Request $request) => Limit::perMinute(6)->by($request->ip())
+        );
+
+        RateLimiter::for(
             'atm-login',
             function (Request $request) {
 

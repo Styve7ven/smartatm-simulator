@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AtmController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DesktopUpdateController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,16 @@ Route::prefix('v1')
         )
             ->middleware('throttle:atm-login')
             ->name('auth.login');
+
+        // Read-only release distribution before card authentication.
+        Route::get('/updates/latest', [DesktopUpdateController::class, 'latest'])
+            ->middleware('throttle:desktop-update-check')
+            ->name('updates.latest');
+
+        Route::get('/updates/releases/{version}/download', [DesktopUpdateController::class, 'download'])
+            ->where('version', '[0-9.]+')
+            ->middleware('throttle:desktop-update-download')
+            ->name('updates.download');
 
         /*
         |--------------------------------------------------------------------------
