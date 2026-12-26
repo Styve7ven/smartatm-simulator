@@ -9,6 +9,9 @@ The project demonstrates desktop application development, secure API
 integration, transactional consistency, asynchronous communication,
 and automated software testing.
 
+**MVP status:** core banking workflows and desktop UI/UX validation are
+complete. Application packaging and distribution remain pending.
+
 ## Architecture
 
 ```text
@@ -92,7 +95,15 @@ account balances, and transaction persistence.
 - Virtual cash insertion with banknote quantities and live totals
 - Cash collection confirmation
 - Transaction reference display
-- Responsive desktop layouts
+- Consistent dark theme, branding, headers, footers, and focus states
+- Visual card selection with a fixed action bar
+- Horizontal PIN entry layout with on-screen and physical keyboard input
+- Two-by-two banking operation menu with USD and CDF balance cards
+- Compact withdrawal and deposit layouts with fixed amount summaries
+- Horizontal cash dispensing layout with an accessible collection action
+- Session and inactivity indicators with expiration warnings
+- Responsive desktop layouts validated at 1920 x 1080, 1366 x 768,
+  and reduced window sizes
 - French and English interfaces
 
 ## Getting Started
@@ -132,9 +143,23 @@ cd desktop
 mvn clean javafx:run
 ```
 
+## Demonstration Walkthrough
+
+Use the application's configured demonstration cards and PINs.
+
+1. Select a virtual card and authenticate with its demonstration PIN.
+2. Review the USD and CDF account balances.
+3. Withdraw a supported amount, confirm it, and collect the virtual notes.
+4. Deposit virtual notes into either currency account.
+5. Review the updated balances and latest transactions.
+6. End the session and verify that the card is ejected.
+
+The same banking workflows are available in French and English.
+All cash and accounts used in the demonstration are simulated.
+
 ## Automated Testing
 
-Validation results for the cash deposit milestone:
+Historical standard-run results at the Phase 05 cash deposit milestone:
 
 | Test suite | Passed | Skipped |
 |---|---:|---:|
@@ -143,12 +168,22 @@ Validation results for the cash deposit milestone:
 | Java desktop integration tests (standard run) | 0 | 9 |
 | Total (standard validation) | 461 | 9 |
 
-The standard Maven test run completed successfully with no failures
-or errors. The nine integration tests require a separate run with
-the test environment enabled and a running backend API.
+The Phase 05 standard Maven test run completed successfully with no
+failures or errors. The nine integration tests require a separate run
+with the test environment enabled and a running backend API.
 
-A separate integration test run successfully passed all nine tests,
-bringing the total number of validated tests to 470.
+A separate integration test run successfully passed all nine tests.
+Together with the Phase 05 standard validation, this brought the
+historical total number of validated automated tests to 470.
+
+The latest Phase 06.2.E.01 standard Maven run also passed all 299
+ordinary desktop tests. No additional Maven dependencies were introduced
+during the validated UI/UX improvements. The historical backend results
+are not a new backend test run; integration tests are not counted as
+passed by the standard run.
+
+Use a dedicated test database when running backend tests, so the
+demonstration database is not affected.
 
 Run backend tests with:
 
@@ -164,6 +199,28 @@ cd desktop
 mvn clean test
 ```
 
+## UI/UX Validation
+
+Phase 06.2 manual acceptance results (26 December 2026):
+
+| Phase | Scope | Validated |
+|---|---|---:|
+| 06.2.A | Shared design system and regression checks | 13/13 |
+| 06.2.B | Banking menu layout | 14/14 |
+| 06.2.C | PIN and balance screens | 16/16 |
+| 06.2.D | Virtual cash workflows and resizing | 19/19 |
+| 06.2.E | Card selection and transaction layout compactness | 15/15 |
+| **Total** | **Original acceptance criteria** | **77/77** |
+
+The Phase 06.2.E.01 corrective validation passed all nine of its
+additional checks and resolved the remaining Phase 06.2.E criterion.
+These manual acceptance checks are separate from automated test counts.
+
+The final withdrawal and deposit forms, their fixed summaries, and the
+cash collection action were verified as accessible in a standard window.
+The reported validation also covers FR/EN, session expiration, virtual
+banknote operations, and resizing. No functional regression was reported.
+
 ## Development Roadmap
 
 - [x] Backend authentication
@@ -173,7 +230,7 @@ mvn clean test
 - [x] Cash withdrawal and virtual cash dispensing
 - [x] Transaction history
 - [x] Virtual cash deposit
-- [ ] Final UI/UX improvements
+- [x] Final MVP UI/UX improvements
 - [ ] Application packaging and distribution
 
 ## Development Approach

@@ -22,6 +22,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
@@ -39,6 +40,7 @@ public final class BalanceController
     @FXML private Label informationLabel;
     @FXML private Label terminalLabel;
     @FXML private Label versionLabel;
+    @FXML private Label securityLabel;
 
     @FXML private HBox accountsContainer;
 
@@ -78,6 +80,11 @@ public final class BalanceController
                 "v" + AppConfig.APP_VERSION
         );
 
+        securityLabel.setText(tr(
+                "Session bancaire sécurisée",
+                "Secure banking experience"
+        ));
+
         titleLabel.setText(tr(
                 "Consultation du solde",
                 "Balance inquiry"
@@ -93,8 +100,8 @@ public final class BalanceController
         );
 
         informationLabel.setText(tr(
-                "Soldes enregistrés lors de votre authentification.",
-                "Balances recorded at the time of your login."
+                "Soldes enregistrés pour votre session bancaire.",
+                "Balances recorded for your banking session."
         ));
 
         backButton.setText(tr(
@@ -154,8 +161,8 @@ public final class BalanceController
         );
 
         Label captionLabel = new Label(tr(
-                "Solde à la connexion",
-                "Balance at login"
+                "Solde disponible",
+                "Available balance"
         ));
 
         captionLabel.getStyleClass().add(
@@ -176,8 +183,16 @@ public final class BalanceController
                 "balance-amount"
         );
 
+        for (Label label : new Label[]{
+                currencyLabel, accountTypeLabel, accountNumberLabel,
+                captionLabel, amountLabel
+        }) {
+            label.setWrapText(true);
+            label.setMinWidth(0);
+        }
+
         VBox card = new VBox(
-                12,
+                8,
                 currencyLabel,
                 accountTypeLabel,
                 accountNumberLabel,
@@ -186,6 +201,9 @@ public final class BalanceController
         );
 
         card.setAlignment(Pos.CENTER_LEFT);
+        card.setMinWidth(0);
+        card.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(card, Priority.ALWAYS);
 
         card.getStyleClass().add(
                 "balance-card"

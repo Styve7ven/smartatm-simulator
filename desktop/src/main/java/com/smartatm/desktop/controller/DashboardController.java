@@ -21,6 +21,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
@@ -36,6 +37,7 @@ public final class DashboardController
     @FXML private Label timerLabel;
     @FXML private Label terminalLabel;
     @FXML private Label versionLabel;
+    @FXML private Label securityLabel;
 
     @FXML private HBox accountsContainer;
 
@@ -83,14 +85,19 @@ public final class DashboardController
                 "v" + AppConfig.APP_VERSION
         );
 
+        securityLabel.setText(tr(
+                "Session bancaire sécurisée",
+                "Secure banking experience"
+        ));
+
         welcomeLabel.setText(
                 tr("Bienvenue, ", "Welcome, ")
                 + session.customer().fullName()
         );
 
         statusLabel.setText(tr(
-                "Authentification réussie",
-                "Authentication successful"
+                "Choisissez une opération bancaire.",
+                "Choose a banking operation."
         ));
 
         cardLabel.setText(
@@ -178,14 +185,24 @@ public final class DashboardController
                 "text-muted"
         );
 
+        title.setWrapText(true);
+        title.setMinWidth(0);
+        balance.setWrapText(true);
+        balance.setMinWidth(0);
+        description.setWrapText(true);
+        description.setMinWidth(0);
+
         VBox box = new VBox(
-                12,
+                8,
                 title,
                 balance,
                 description
         );
 
         box.setAlignment(Pos.CENTER_LEFT);
+        box.setMinWidth(0);
+        box.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(box, Priority.ALWAYS);
 
         box.getStyleClass().add(
                 "account-preview"
@@ -250,8 +267,8 @@ public final class DashboardController
         } else {
 
             statusLabel.setText(tr(
-                    "Authentification réussie",
-                    "Authentication successful"
+                    "Choisissez une opération bancaire.",
+                    "Choose a banking operation."
             ));
 
             statusLabel.getStyleClass().add(

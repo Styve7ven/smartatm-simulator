@@ -81,16 +81,31 @@ Future improvement:
 ### TD-005 - UI/UX Refinement
 
 Priority: Low
-Status: Deferred
+Status: MVP scope completed; residual improvements deferred
 
-Minor graphical improvements remain possible.
+Phase 06.2 completed the planned MVP interface refinement. The validated
+changes include:
 
-Future improvement:
+- Consistent branding, dark theme, spacing, and visual components.
+- Clear keyboard focus and selected-card indicators.
+- Compact banking menu, PIN, balance, withdrawal, and deposit layouts.
+- Improved simulated banknotes with full inscriptions in the validated
+  cash dispensing layout.
+- Fixed transactional action bars and accessible cash collection.
+- FR/EN verification, resizing checks, and regression validation.
 
-- Improve virtual banknote rendering.
-- Prevent text truncation on simulated banknotes.
-- Harmonize spacing, typography, and visual components.
-- Improve accessibility.
+The original 77 acceptance criteria and nine supplementary corrective
+checks were validated. Further UI work is not required for the MVP
+demonstration scope.
+
+Remaining future improvement:
+
+- Extend accessibility testing and assistive technology support.
+- Review layouts for additional display sizes and scaling settings.
+- Consider further visual refinements after MVP feedback.
+
+The remaining improvements do not imply that a comprehensive accessibility
+audit has been completed.
 
 ### TD-006 - Receipt Generation
 
@@ -111,7 +126,8 @@ Priority: Medium
 Status: Deferred
 
 The application is currently executed using the development
-environment.
+environment. The MVP UI/UX milestone is complete; packaging and
+distribution are the next delivery milestone and remain unimplemented.
 
 Future improvement:
 
