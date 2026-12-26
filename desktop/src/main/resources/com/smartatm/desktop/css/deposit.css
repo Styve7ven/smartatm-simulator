@@ -1,5 +1,9 @@
 /* SmartATM deposit: shared shell and buttons are provided by withdrawal.css. */
 
+.dp-insert-panel {
+    -fx-padding: 6 12;
+}
+
 .dp-step-complete {
     -fx-text-fill: -atm-success;
     -fx-border-color: -atm-success;
@@ -61,12 +65,13 @@
     -fx-background-radius: 10;
     -fx-border-color: -atm-border;
     -fx-border-radius: 10;
-    -fx-padding: 12;
+    -fx-padding: 5 10;
+    -fx-spacing: 4;
 }
 
 .dp-note-value {
     -fx-text-fill: -atm-accent;
-    -fx-font-size: 19px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
 }
 
@@ -100,6 +105,11 @@
 .dp-note-button:disabled {
     -fx-opacity: 0.38;
     -fx-cursor: default;
+}
+
+.dp-reset-compact {
+    -fx-min-height: 38;
+    -fx-padding: 6 14;
 }
 
 .dp-credit {

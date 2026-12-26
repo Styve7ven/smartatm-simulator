@@ -23,7 +23,7 @@
             <StackPane styleClass="brand-icon">
 
                 <FontIcon iconLiteral="mdi2b-bank"
-                          iconSize="36"
+                          iconSize="32"
                           styleClass="icon-accent"/>
 
             </StackPane>

@@ -15,7 +15,7 @@
 
     <top>
         <HBox alignment="CENTER_LEFT"
-              spacing="14"
+              spacing="16"
               styleClass="history-header">
             <StackPane styleClass="history-brand-icon">
                 <FontIcon iconLiteral="mdi2b-bank"

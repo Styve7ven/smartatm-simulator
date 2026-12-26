@@ -9,7 +9,7 @@
     xmlns="http://javafx.com/javafx/21"
     xmlns:fx="http://javafx.com/fxml/1"
     fx:controller="com.smartatm.desktop.controller.CardSelectionController"
-    stylesheets="@../css/smartatm.css"
+    stylesheets="@../css/smartatm.css, @../css/card-selection.css"
     prefWidth="1200"
     prefHeight="800">
 
@@ -23,7 +23,7 @@
 
                 <FontIcon
                     iconLiteral="mdi2b-bank"
-                    iconSize="36"
+                    iconSize="32"
                     styleClass="icon-accent"/>
 
             </StackPane>
@@ -58,91 +58,75 @@
 
     <center>
 
-        <ScrollPane
-            fitToWidth="true"
-            hbarPolicy="NEVER"
-            styleClass="atm-scroll">
+        <VBox alignment="TOP_CENTER" spacing="8" minWidth="0">
+            <padding>
+                <Insets right="24" bottom="12" left="24"/>
+            </padding>
 
-            <content>
+            <ScrollPane fitToWidth="true" fitToHeight="true"
+                        hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        minHeight="0" VBox.vgrow="ALWAYS"
+                        styleClass="atm-scroll">
 
-                <VBox alignment="CENTER"
-                      spacing="20">
+                <content>
+                    <VBox alignment="CENTER" spacing="14" minWidth="0">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
 
-                    <padding>
-                        <Insets top="24"
-                                right="24"
-                                bottom="24"
-                                left="24"/>
-                    </padding>
+                        <VBox alignment="CENTER" spacing="6">
+                            <Label fx:id="titleLabel"
+                                   text="Sélectionnez votre carte"
+                                   styleClass="card-selection-title"
+                                   wrapText="true" textAlignment="CENTER"/>
 
-                    <VBox alignment="CENTER"
-                          spacing="8">
+                            <Label fx:id="subtitleLabel"
+                                   text="Choisissez une carte bancaire pour continuer."
+                                   styleClass="text-muted"
+                                   wrapText="true" textAlignment="CENTER"/>
+                        </VBox>
 
-                        <Label
-                            fx:id="titleLabel"
-                            text="Sélectionnez votre carte"
-                            styleClass="heading-xl"
-                            wrapText="true"/>
+                        <VBox alignment="CENTER" spacing="14">
+                            <HBox fx:id="cardsRowOne"
+                                  alignment="CENTER" spacing="18"/>
 
-                        <Label
-                            fx:id="subtitleLabel"
-                            text="Choisissez une carte bancaire pour continuer."
-                            styleClass="text-muted"
-                            wrapText="true"/>
-
+                            <HBox fx:id="cardsRowTwo"
+                                  alignment="CENTER" spacing="18"/>
+                        </VBox>
                     </VBox>
+                </content>
 
-                    <VBox alignment="CENTER"
-                          spacing="18">
+            </ScrollPane>
 
-                        <HBox
-                            fx:id="cardsRowOne"
-                            alignment="CENTER"
-                            spacing="18"/>
+            <!-- Selection and navigation remain visible when the cards need scrolling. -->
+            <HBox alignment="CENTER" spacing="12" minWidth="0"
+                  maxWidth="880" styleClass="card-selection-actions">
 
-                        <HBox
-                            fx:id="cardsRowTwo"
-                            alignment="CENTER"
-                            spacing="18"/>
+                <Button fx:id="cancelButton"
+                        text="Annuler et éjecter la carte"
+                        minWidth="0" wrapText="true"
+                        onAction="#handleCancel"
+                        styleClass="button-cancel"/>
 
-                    </VBox>
+                <Label fx:id="selectedCardLabel"
+                       text="Aucune carte sélectionnée"
+                       minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                       alignment="CENTER" textAlignment="CENTER" wrapText="true"
+                       styleClass="selection-info"/>
 
-                    <Label
-                        fx:id="selectedCardLabel"
-                        text="Aucune carte sélectionnée"
-                        styleClass="selection-info"/>
+                <Button fx:id="continueButton"
+                        text="Continuer" prefWidth="200" minWidth="0"
+                        disable="true" onAction="#handleContinue"
+                        styleClass="button-primary,card-selection-continue">
 
-                    <Button
-                        fx:id="continueButton"
-                        text="Continuer"
-                        prefWidth="340"
-                        prefHeight="58"
-                        disable="true"
-                        onAction="#handleContinue"
-                        styleClass="button-primary">
+                    <graphic>
+                        <FontIcon iconLiteral="mdi2a-arrow-right"
+                                  iconSize="20" styleClass="icon-white"/>
+                    </graphic>
 
-                        <graphic>
-
-                            <FontIcon
-                                iconLiteral="mdi2a-arrow-right"
-                                iconSize="24"
-                                styleClass="icon-white"/>
-
-                        </graphic>
-
-                    </Button>
-
-                    <Button fx:id="cancelButton"
-                            text="Annuler et éjecter la carte"
-                            prefWidth="340"
-                            onAction="#handleCancel"
-                            styleClass="button-cancel"/>
-
-                </VBox>
-
-            </content>
-
-        </ScrollPane>
+                </Button>
+            </HBox>
+        </VBox>
 
     </center>
 

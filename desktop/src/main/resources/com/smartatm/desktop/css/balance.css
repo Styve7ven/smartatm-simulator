@@ -1,0 +1,62 @@
+/* Balance inquiry presentation. Account data still comes from the banking session. */
+
+.balance-screen-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.balance-timer-panel {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 9;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 9;
+    -fx-padding: 9 12;
+}
+
+.balance-accounts .balance-card {
+    -fx-min-width: 0;
+    -fx-pref-width: 360;
+    -fx-padding: 18 20;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+.balance-accounts .balance-amount {
+    -fx-font-size: 27px;
+}
+
+.balance-back {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 10;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -atm-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 20;
+    -fx-min-height: 48;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.balance-back:hover {
+    -fx-background-color: #304D6C;
+}
+
+.balance-back:focused {
+    -fx-border-color: -atm-accent;
+}
+
+.balance-back:pressed {
+    -fx-background-color: -atm-primary;
+}
+
+.balance-back:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.balance-logout {
+    -fx-min-height: 48;
+}

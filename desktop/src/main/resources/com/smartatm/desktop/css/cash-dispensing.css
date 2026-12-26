@@ -46,13 +46,14 @@
     -fx-background-radius: 6;
     -fx-border-radius: 6;
     -fx-border-width: 2;
-    -fx-font-size: 15px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-alignment: center;
     -fx-text-alignment: center;
     -fx-padding: 6;
-    -fx-pref-width: 220;
-    -fx-max-width: 220;
+    -fx-pref-width: 248;
+    -fx-max-width: 248;
+    -fx-wrap-text: true;
     -fx-pref-height: 76;
     -fx-max-height: 76;
 }
@@ -78,4 +79,14 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-padding: 8 12;
+}
+
+
+/* Compact distribution: the animation and monetary details share one row. */
+.wd-distribution-card {
+    -fx-padding: 10 16;
+}
+
+.wd-distribution-card .wd-confirmation-amount {
+    -fx-font-size: 34px;
 }

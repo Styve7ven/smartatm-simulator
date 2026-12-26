@@ -1,49 +1,6 @@
 /* Transaction history extension of the SmartATM design system. */
 
-.history-header,
-.history-footer {
-    -fx-background-color: -atm-surface;
-    -fx-padding: 15 24;
-}
-
-.history-header {
-    -fx-border-color: transparent transparent -atm-border transparent;
-}
-
-.history-footer {
-    -fx-border-color: -atm-border transparent transparent transparent;
-}
-
-.history-brand-icon {
-    -fx-background-color: -atm-card;
-    -fx-background-radius: 12;
-    -fx-padding: 10;
-}
-
-.history-brand-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -atm-text;
-}
-
-.history-timer {
-    -fx-min-width: 76;
-    -fx-alignment: center;
-    -fx-background-color: -atm-card;
-    -fx-background-radius: 9;
-    -fx-border-color: transparent;
-    -fx-border-radius: 9;
-    -fx-padding: 11 13;
-    -fx-font-size: 17px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -atm-accent;
-}
-
-.history-timer-warning {
-    -fx-background-color: #3C2F1A;
-    -fx-border-color: -atm-warning;
-    -fx-text-fill: -atm-warning;
-}
+/* Header, footer, brand and timer styles are shared in smartatm.css. */
 
 .history-title {
     -fx-font-size: 30px;

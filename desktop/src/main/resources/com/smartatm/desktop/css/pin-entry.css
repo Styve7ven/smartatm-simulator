@@ -1,0 +1,7 @@
+/* PIN entry presentation; authentication and keypad handlers are unchanged. */
+
+.pin-entry-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}

@@ -32,105 +32,124 @@
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-                    styleClass="wd-scroll">
-            <content>
-                <VBox alignment="TOP_CENTER" fillWidth="true">
-                    <padding>
-                        <Insets top="18" right="24" bottom="20" left="24"/>
-                    </padding>
+        <VBox alignment="TOP_CENTER" spacing="0">
+            <VBox maxWidth="1120" spacing="5" fillWidth="true">
+                <padding>
+                    <Insets top="10" right="24" bottom="6" left="24"/>
+                </padding>
+                <Label fx:id="titleLabel" styleClass="wd-title"/>
+                <Label fx:id="subtitleLabel" wrapText="true" styleClass="wd-muted"/>
+                <HBox spacing="12">
+                    <Label fx:id="selectionStep" maxWidth="Infinity"
+                           HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
+                    <Label fx:id="confirmationStep" maxWidth="Infinity"
+                           HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
+                    <Label fx:id="resultStep" maxWidth="Infinity"
+                           HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
+                </HBox>
+                <StackPane minHeight="24" alignment="CENTER_LEFT">
+                    <Label fx:id="warningLabel" wrapText="true" visible="false"
+                           managed="false" styleClass="wd-warning"/>
+                </StackPane>
+            </VBox>
 
-                    <VBox maxWidth="1072" spacing="16" fillWidth="true">
-                        <VBox spacing="8">
-                            <Label fx:id="titleLabel" styleClass="wd-title"/>
-                            <Label fx:id="subtitleLabel" wrapText="true" styleClass="wd-muted"/>
-                            <HBox spacing="12">
-                                <Label fx:id="selectionStep" maxWidth="Infinity"
-                                       HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
-                                <Label fx:id="confirmationStep" maxWidth="Infinity"
-                                       HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
-                                <Label fx:id="resultStep" maxWidth="Infinity"
-                                       HBox.hgrow="ALWAYS" wrapText="true" styleClass="wd-step"/>
-                            </HBox>
-                            <StackPane minHeight="24" alignment="CENTER_LEFT">
-                                <Label fx:id="warningLabel" wrapText="true" visible="false"
-                                       managed="false" styleClass="wd-warning"/>
-                            </StackPane>
-                        </VBox>
+            <VBox fx:id="selectionPane" spacing="8" fillWidth="true" minHeight="0"
+                  maxWidth="1120" VBox.vgrow="ALWAYS">
+                <padding>
+                    <Insets right="24" bottom="10" left="24"/>
+                </padding>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                            minHeight="0" VBox.vgrow="ALWAYS" styleClass="wd-scroll">
+                    <content>
+                        <FlowPane fx:id="selectionColumns" hgap="20" vgap="16"
+                                  alignment="TOP_LEFT" prefWrapLength="1072">
+                            <VBox fx:id="accountColumn" prefWidth="400" minWidth="0" spacing="12">
+                                <Label fx:id="accountHeading" styleClass="wd-heading"/>
+                                <VBox fx:id="accountsContainer" spacing="8" fillWidth="true"/>
+                            </VBox>
 
-                        <VBox fx:id="selectionPane" spacing="16" fillWidth="true">
-                            <FlowPane fx:id="selectionColumns" hgap="20" vgap="16"
-                                      alignment="TOP_LEFT" prefWrapLength="1072">
-                                <VBox fx:id="accountColumn" prefWidth="400" minWidth="0" spacing="12">
-                                    <Label fx:id="accountHeading" styleClass="wd-heading"/>
-                                    <VBox fx:id="accountsContainer" spacing="12" fillWidth="true"/>
-                                </VBox>
-
-                                <VBox fx:id="cashColumn" prefWidth="652" minWidth="0" spacing="12"
-                                      fillWidth="true">
-                                    <Label fx:id="cashHeading" wrapText="true" styleClass="wd-heading"/>
-
-                                    <VBox alignment="CENTER" spacing="10" styleClass="wd-panel">
-                                        <StackPane alignment="BOTTOM_CENTER" prefHeight="88"
-                                                   minHeight="88" maxHeight="88" maxWidth="310">
-                                            <VBox alignment="TOP_CENTER" spacing="6"
-                                                  maxWidth="310" minHeight="58"
-                                                  maxHeight="58" styleClass="dp-acceptor">
-                                                <Region prefWidth="110" maxWidth="110"
-                                                        prefHeight="4" minHeight="4" maxHeight="4"
-                                                        styleClass="dp-acceptor-light"/>
-                                                <Region maxWidth="Infinity" minHeight="20"
-                                                        prefHeight="20" maxHeight="20"
-                                                        styleClass="dp-acceptor-slot"/>
-                                            </VBox>
-                                            <VBox fx:id="banknoteVisual" alignment="CENTER"
-                                                  spacing="4" maxWidth="192" maxHeight="50"
-                                                  minHeight="50" translateY="-32"
-                                                  styleClass="dp-banknote">
-                                                <Label text="SMART BANK" styleClass="dp-banknote-brand"/>
-                                                <Label fx:id="banknoteCount" styleClass="dp-banknote-count"/>
-                                            </VBox>
-                                        </StackPane>
-                                        <Label fx:id="cashHint" wrapText="true"
-                                               textAlignment="CENTER" styleClass="wd-muted"/>
+                            <VBox fx:id="cashColumn" prefWidth="652" minWidth="0" spacing="7"
+                                  fillWidth="true">
+                                <HBox alignment="CENTER" spacing="12" styleClass="wd-panel,dp-insert-panel">
+                                    <StackPane alignment="BOTTOM_CENTER" prefHeight="88"
+                                               minHeight="88" maxHeight="88"
+                                               prefWidth="310" maxWidth="310">
+                                        <VBox alignment="TOP_CENTER" spacing="6"
+                                              maxWidth="310" minHeight="58"
+                                              maxHeight="58" styleClass="dp-acceptor">
+                                            <Region prefWidth="110" maxWidth="110"
+                                                    prefHeight="4" minHeight="4" maxHeight="4"
+                                                    styleClass="dp-acceptor-light"/>
+                                            <Region maxWidth="Infinity" minHeight="20"
+                                                    prefHeight="20" maxHeight="20"
+                                                    styleClass="dp-acceptor-slot"/>
+                                        </VBox>
+                                        <VBox fx:id="banknoteVisual" alignment="CENTER"
+                                              spacing="4" maxWidth="192" maxHeight="50"
+                                              minHeight="50" translateY="-32"
+                                              styleClass="dp-banknote">
+                                            <Label text="SMART BANK" styleClass="dp-banknote-brand"/>
+                                            <Label fx:id="banknoteCount" styleClass="dp-banknote-count"/>
+                                        </VBox>
+                                    </StackPane>
+                                    <VBox alignment="CENTER_LEFT" spacing="4" minWidth="0"
+                                          HBox.hgrow="ALWAYS">
+                                        <Label fx:id="cashHeading" wrapText="true" styleClass="wd-heading"/>
+                                        <Label fx:id="cashHint" wrapText="true" minWidth="0"
+                                               styleClass="wd-muted"/>
                                     </VBox>
+                                </HBox>
 
-                                    <FlowPane fx:id="noteCards" hgap="12" vgap="12"
-                                              prefWrapLength="620" alignment="TOP_LEFT"/>
+                                <FlowPane fx:id="noteCards" hgap="12" vgap="8"
+                                          prefWrapLength="620" alignment="TOP_LEFT"/>
 
-                                    <HBox alignment="CENTER_LEFT" spacing="8">
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <VBox spacing="3" minWidth="0" HBox.hgrow="ALWAYS">
                                         <Label fx:id="noteCountLabel" styleClass="wd-heading"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Button fx:id="resetButton" onAction="#handleReset"
-                                                styleClass="wd-secondary"/>
-                                    </HBox>
+                                        <Label fx:id="rulesLabel" wrapText="true" styleClass="wd-muted"/>
+                                    </VBox>
+                                    <Button fx:id="resetButton" onAction="#handleReset"
+                                            styleClass="wd-secondary,dp-reset-compact"/>
+                                </HBox>
+                            </VBox>
+                        </FlowPane>
+                    </content>
+                </ScrollPane>
 
-                                    <Label fx:id="rulesLabel" wrapText="true" styleClass="wd-muted"/>
-                                </VBox>
-                            </FlowPane>
+                <!-- Fixed action bar, outside the scrollable cash/account selection. -->
+                <HBox styleClass="wd-summary" alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                        <Label fx:id="summaryHeading" wrapText="true" styleClass="wd-muted"/>
+                        <Label fx:id="amountLabel" wrapText="true" styleClass="wd-amount"/>
+                    </VBox>
+                    <Button fx:id="continueButton" onAction="#handleContinue"
+                            prefWidth="200" minWidth="0" styleClass="wd-primary"
+                            disable="true"/>
+                </HBox>
+            </VBox>
 
-                            <HBox styleClass="wd-summary" alignment="CENTER_LEFT" spacing="16">
-                                <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
-                                    <Label fx:id="summaryHeading" wrapText="true" styleClass="wd-muted"/>
-                                    <Label fx:id="amountLabel" wrapText="true" styleClass="wd-amount"/>
-                                </VBox>
-                                <Button fx:id="continueButton" onAction="#handleContinue"
-                                        prefWidth="200" minWidth="0" styleClass="wd-primary"
-                                        disable="true"/>
-                            </HBox>
-                        </VBox>
-
-                        <VBox fx:id="confirmationPane" alignment="CENTER" fillWidth="true"
-                              visible="false" managed="false">
-                            <VBox maxWidth="580" spacing="14" alignment="CENTER" styleClass="wd-panel">
-                                <StackPane styleClass="wd-confirmation-icon">
-                                    <FontIcon iconLiteral="mdi2w-wallet" iconSize="32" styleClass="icon-accent"/>
-                                </StackPane>
-                                <Label fx:id="confirmationTitle" wrapText="true" textAlignment="CENTER"
-                                       styleClass="wd-heading"/>
-                                <Label fx:id="confirmationAmount" wrapText="true" textAlignment="CENTER"
-                                       styleClass="wd-confirmation-amount"/>
-                                <VBox spacing="10" styleClass="wd-details-panel" fillWidth="true">
+            <VBox fx:id="confirmationPane" alignment="CENTER" fillWidth="true"
+                  visible="false" managed="false" VBox.vgrow="ALWAYS" minHeight="0"
+                  maxWidth="1120">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                            minHeight="0" VBox.vgrow="ALWAYS" styleClass="wd-scroll">
+                    <content>
+                        <VBox alignment="CENTER" fillWidth="true">
+                            <padding>
+                                <Insets top="6" right="24" bottom="10" left="24"/>
+                            </padding>
+                            <VBox maxWidth="580" spacing="10" alignment="CENTER" styleClass="wd-panel,wd-compact-card">
+                                <HBox alignment="CENTER" spacing="14">
+                                    <StackPane styleClass="wd-confirmation-icon">
+                                        <FontIcon iconLiteral="mdi2w-wallet" iconSize="32" styleClass="icon-accent"/>
+                                    </StackPane>
+                                    <VBox alignment="CENTER_LEFT" spacing="3" minWidth="0">
+                                        <Label fx:id="confirmationTitle" wrapText="true" styleClass="wd-heading"/>
+                                        <Label fx:id="confirmationAmount" wrapText="true"
+                                               styleClass="wd-confirmation-amount"/>
+                                    </VBox>
+                                </HBox>
+                                <VBox spacing="8" styleClass="wd-details-panel" fillWidth="true">
                                     <Label fx:id="confirmationAccount" wrapText="true" styleClass="wd-detail"/>
                                     <Label fx:id="confirmationNotes" wrapText="true" styleClass="wd-detail"/>
                                     <Label fx:id="confirmationFee" wrapText="true" styleClass="wd-detail"/>
@@ -141,24 +160,42 @@
                                        styleClass="wd-muted"/>
                                 <ProgressIndicator fx:id="confirmationProgress" maxWidth="36" maxHeight="36"
                                                    styleClass="wd-progress" visible="false" managed="false"/>
-                                <Button fx:id="confirmButton" onAction="#handleConfirm"
-                                        maxWidth="Infinity" styleClass="wd-primary"/>
-                                <Button fx:id="editButton" onAction="#handleEdit"
-                                        maxWidth="Infinity" styleClass="wd-secondary"/>
+                                <HBox alignment="CENTER" spacing="10">
+                                    <Button fx:id="confirmButton" onAction="#handleConfirm"
+                                            maxWidth="Infinity" minWidth="0" HBox.hgrow="ALWAYS"
+                                            wrapText="true" styleClass="wd-primary"/>
+                                    <Button fx:id="editButton" onAction="#handleEdit"
+                                            maxWidth="Infinity" minWidth="0" HBox.hgrow="ALWAYS"
+                                            wrapText="true" styleClass="wd-secondary"/>
+                                </HBox>
                             </VBox>
                         </VBox>
+                    </content>
+                </ScrollPane>
+            </VBox>
 
-                        <VBox fx:id="statusPane" alignment="CENTER" fillWidth="true"
-                              visible="false" managed="false">
-                            <VBox maxWidth="640" spacing="14" alignment="CENTER" styleClass="wd-panel">
-                                <StackPane styleClass="wd-confirmation-icon">
-                                    <FontIcon iconLiteral="mdi2s-shield-check" iconSize="32"
-                                              styleClass="icon-accent"/>
-                                </StackPane>
-                                <Label fx:id="statusTitle" wrapText="true" textAlignment="CENTER"
-                                       styleClass="wd-heading"/>
-                                <Label fx:id="statusAmount" text="" wrapText="true" textAlignment="CENTER"
-                                       styleClass="wd-confirmation-amount"/>
+            <VBox fx:id="statusPane" alignment="CENTER" fillWidth="true"
+                  visible="false" managed="false" VBox.vgrow="ALWAYS" minHeight="0"
+                  maxWidth="1120">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                            minHeight="0" VBox.vgrow="ALWAYS" styleClass="wd-scroll">
+                    <content>
+                        <VBox alignment="CENTER" fillWidth="true">
+                            <padding>
+                                <Insets top="6" right="24" bottom="10" left="24"/>
+                            </padding>
+                            <VBox maxWidth="640" spacing="10" alignment="CENTER" styleClass="wd-panel,wd-compact-card">
+                                <HBox alignment="CENTER" spacing="14">
+                                    <StackPane styleClass="wd-confirmation-icon">
+                                        <FontIcon iconLiteral="mdi2s-shield-check" iconSize="32"
+                                                  styleClass="icon-accent"/>
+                                    </StackPane>
+                                    <VBox alignment="CENTER_LEFT" spacing="3" minWidth="0">
+                                        <Label fx:id="statusTitle" wrapText="true" styleClass="wd-heading"/>
+                                        <Label fx:id="statusAmount" text="" wrapText="true"
+                                               styleClass="wd-confirmation-amount"/>
+                                    </VBox>
+                                </HBox>
                                 <Label fx:id="statusDetails" text="" wrapText="true" maxWidth="Infinity"
                                        styleClass="dp-result-details"/>
                                 <Label fx:id="statusNotice" wrapText="true" textAlignment="CENTER"
@@ -170,11 +207,10 @@
                                         visible="false" managed="false"/>
                             </VBox>
                         </VBox>
-                    </VBox>
-
-                </VBox>
-            </content>
-        </ScrollPane>
+                    </content>
+                </ScrollPane>
+            </VBox>
+        </VBox>
     </center>
 
     <bottom>

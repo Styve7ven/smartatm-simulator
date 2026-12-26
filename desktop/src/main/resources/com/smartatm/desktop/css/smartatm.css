@@ -40,28 +40,30 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
     -fx-font-size: 14px;
 }
 
-/* Header and footer */
+/* Shared ATM chrome. Keep screen-specific aliases for existing FXML. */
 
-.atm-header {
-    -fx-padding: 24 32;
-    -fx-border-color: transparent transparent
-                      -atm-border transparent;
+.atm-header, .wd-header, .history-header,
+.atm-footer, .wd-footer, .history-footer {
+    -fx-background-color: -atm-surface;
+    -fx-padding: 14 28;
 }
 
-.atm-footer {
-    -fx-padding: 18 32;
-    -fx-border-color: -atm-border transparent
-                      transparent transparent;
+.atm-header, .wd-header, .history-header {
+    -fx-border-color: transparent transparent -atm-border transparent;
 }
 
-.brand-icon {
+.atm-footer, .wd-footer, .history-footer {
+    -fx-border-color: -atm-border transparent transparent transparent;
+}
+
+.brand-icon, .history-brand-icon {
     -fx-background-color: -atm-card;
-    -fx-background-radius: 14;
-    -fx-padding: 15;
+    -fx-background-radius: 12;
+    -fx-padding: 10;
 }
 
-.brand-title {
-    -fx-font-size: 26px;
+.brand-title, .history-brand-title {
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: -atm-text;
 }
@@ -69,6 +71,28 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 .brand-subtitle {
     -fx-font-size: 11px;
     -fx-text-fill: -atm-accent;
+}
+
+/* Compact session timer: presentation only, not timeout policy. */
+
+.wd-timer, .history-timer {
+    -fx-min-width: 84;
+    -fx-alignment: center;
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 9;
+    -fx-border-color: transparent;
+    -fx-border-radius: 9;
+    -fx-padding: 10 14;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-accent;
+}
+
+.wd-timer.wd-timer-warning,
+.history-timer.history-timer-warning {
+    -fx-background-color: #422D16;
+    -fx-border-color: -atm-warning;
+    -fx-text-fill: -atm-warning;
 }
 
 /* Typography */
@@ -132,6 +156,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 
     -fx-background-color: -atm-primary;
     -fx-background-radius: 12;
+    -fx-border-color: transparent;
+    -fx-border-radius: 12;
     -fx-text-fill: white;
 
     -fx-font-size: 18px;
@@ -150,8 +176,25 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
     -fx-background-color: #1E40AF;
 }
 
-.button-primary:disabled {
+/* Explicit keyboard focus without replacing button semantics. */
+
+.button-primary:focused,
+.button-confirm:focused,
+.button-language:focused,
+.pin-key:focused {
+    -fx-border-color: -atm-accent;
+}
+
+.button-cancel:focused {
+    -fx-border-color: -atm-text;
+}
+
+.button-primary:disabled,
+.button-confirm:disabled,
+.button-cancel:disabled,
+.button-language:disabled {
     -fx-opacity: 0.45;
+    -fx-cursor: default;
 }
 
 /* Language buttons */
@@ -201,14 +244,75 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
    CARD SELECTION SCREEN
    ========================================== */
 
-.atm-scroll {
+/* Shared scroll containers. Scrolling remains available when needed. */
+
+.atm-scroll, .wd-scroll {
     -fx-background-color: transparent;
     -fx-background: -atm-background;
     -fx-border-color: transparent;
     -fx-padding: 0;
 }
 
-.atm-scroll > .viewport {
+.atm-scroll > .viewport,
+.wd-scroll > .viewport {
+    -fx-background-color: -atm-background;
+}
+
+.atm-scroll .scroll-bar,
+.wd-scroll .scroll-bar {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.atm-scroll .scroll-bar:vertical,
+.wd-scroll .scroll-bar:vertical {
+    -fx-pref-width: 12;
+}
+
+.atm-scroll .scroll-bar:horizontal,
+.wd-scroll .scroll-bar:horizontal {
+    -fx-pref-height: 12;
+}
+
+.atm-scroll .scroll-bar .track,
+.wd-scroll .scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.atm-scroll .scroll-bar .thumb,
+.wd-scroll .scroll-bar .thumb {
+    -fx-background-color: -atm-border;
+    -fx-background-insets: 2;
+    -fx-background-radius: 6;
+}
+
+.atm-scroll .scroll-bar .thumb:hover,
+.wd-scroll .scroll-bar .thumb:hover,
+.atm-scroll .scroll-bar .thumb:pressed,
+.wd-scroll .scroll-bar .thumb:pressed {
+    -fx-background-color: -atm-accent;
+}
+
+.atm-scroll .scroll-bar .increment-button,
+.atm-scroll .scroll-bar .decrement-button,
+.wd-scroll .scroll-bar .increment-button,
+.wd-scroll .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.atm-scroll .scroll-bar .increment-arrow,
+.atm-scroll .scroll-bar .decrement-arrow,
+.wd-scroll .scroll-bar .increment-arrow,
+.wd-scroll .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.atm-scroll .corner,
+.wd-scroll .corner {
     -fx-background-color: -atm-background;
 }
 
@@ -280,6 +384,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 
 .bank-card:focused {
     -fx-border-color: -atm-accent;
+    -fx-border-style: dashed;
 }
 
 .bank-card-selected,
@@ -287,6 +392,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 .bank-card-selected:focused {
 
     -fx-border-color: -atm-success;
+    -fx-border-style: solid;
 
     -fx-effect: dropshadow(
         gaussian,
@@ -468,6 +574,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 .button-confirm {
     -fx-background-color: #15803D;
     -fx-background-radius: 12;
+    -fx-border-color: transparent;
+    -fx-border-radius: 12;
 
     -fx-text-fill: white;
     -fx-font-size: 18px;
@@ -483,10 +591,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 
 .button-confirm:pressed {
     -fx-background-color: #166534;
-}
-
-.button-confirm:disabled {
-    -fx-opacity: 0.45;
 }
 
 .pin-message-error {

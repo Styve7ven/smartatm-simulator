@@ -1,0 +1,70 @@
+/* SmartATM dashboard: shared colors and chrome are defined in smartatm.css. */
+
+.dashboard-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -atm-text;
+}
+
+.dashboard-timer-panel {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 9;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 9;
+    -fx-padding: 9 12;
+}
+
+/* Equal-width account previews; account data is still rendered by the controller. */
+
+.dashboard-accounts .account-preview {
+    -fx-pref-width: 360;
+    -fx-min-width: 0;
+    -fx-padding: 16 20;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+.dashboard-accounts .account-preview-amount {
+    -fx-font-size: 27px;
+    -fx-text-fill: -atm-text;
+}
+
+/* Equal visual weight for the four banking operations. */
+
+.dashboard-action {
+    -fx-background-color: -atm-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+    -fx-text-fill: -atm-text;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-padding: 14 16;
+    -fx-min-height: 88;
+    -fx-pref-height: 100;
+    -fx-cursor: hand;
+}
+
+.dashboard-action:hover {
+    -fx-background-color: #304D6C;
+    -fx-border-color: -atm-accent;
+}
+
+.dashboard-action:focused {
+    -fx-border-color: -atm-accent;
+}
+
+.dashboard-action:pressed {
+    -fx-background-color: -atm-primary;
+}
+
+.dashboard-action:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.dashboard-logout {
+    -fx-min-height: 48;
+}
