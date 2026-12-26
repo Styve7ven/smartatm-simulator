@@ -9,7 +9,7 @@
 
     <groupId>com.smartatm</groupId>
     <artifactId>smartatm-desktop</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.0.2-SNAPSHOT</version>
 
     <name>SmartATM Desktop</name>
     <description>Smart Bank ATM Desktop Simulator</description>
