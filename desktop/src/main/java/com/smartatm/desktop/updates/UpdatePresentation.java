@@ -60,8 +60,8 @@ public record UpdatePresentation(
 
     public String status() {
         return french
-                ? "Téléchargement non activé dans cette version de test."
-                : "Downloading is not enabled in this test version.";
+                ? "Prêt à télécharger le paquet."
+                : "Ready to download the package.";
     }
 
     public String laterLabel() {
@@ -69,11 +69,14 @@ public record UpdatePresentation(
     }
 
     public String downloadLabel() {
-        return french ? "Télécharger et installer" : "Download and install";
+        return french ? "Télécharger" : "Download";
     }
 
     public String formattedSize() {
-        long bytes = release.sizeBytes();
+        return formattedSize(release.sizeBytes());
+    }
+
+    public String formattedSize(long bytes) {
         if (bytes < 1024) {
             return bytes + (french ? " o" : " B");
         }

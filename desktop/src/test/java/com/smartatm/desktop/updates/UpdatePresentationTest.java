@@ -71,11 +71,9 @@ class UpdatePresentationTest {
     }
 
     @Test
-    void explicitlyDisclosesDownloadNotEnabled() {
+    void offersDownloadWithoutPromisingInstallation() {
         var result = available("1.0.2", 1024);
-        assertTrue(UpdatePresentation.from("1.0.1", result, true).orElseThrow().status()
-                .contains("non activé"));
-        assertTrue(UpdatePresentation.from("1.0.1", result, false).orElseThrow().status()
-                .contains("not enabled"));
+        assertEquals("Télécharger", UpdatePresentation.from("1.0.1", result, true).orElseThrow().downloadLabel());
+        assertEquals("Download", UpdatePresentation.from("1.0.1", result, false).orElseThrow().downloadLabel());
     }
 }

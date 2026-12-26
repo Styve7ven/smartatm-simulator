@@ -99,3 +99,21 @@
     -fx-border-color: -atm-accent;
     -fx-border-width: 2;
 }
+
+.update-manager-confirmation {
+    -fx-background-color: -atm-background;
+    -fx-padding: 14;
+}
+.update-manager-confirmation .header-panel {
+    -fx-background-color: -atm-surface;
+}
+.update-manager-confirmation .label {
+    -fx-text-fill: -atm-text;
+}
+.update-manager-confirmation .update-later-button {
+    -fx-background-color: -atm-card;
+    -fx-text-fill: -atm-text;
+    -fx-border-color: -atm-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}

@@ -11,8 +11,11 @@ package com.smartatm.desktop.controller;
 
 import com.smartatm.desktop.config.AppConfig;
 import com.smartatm.desktop.updates.UpdateCheckResult;
-import com.smartatm.desktop.updates.ReleaseInfo;
+import com.smartatm.desktop.updates.UpdateDownloader;
 import com.smartatm.desktop.updates.UpdateManagerDialog;
+import com.smartatm.desktop.updates.InstallerHandoff;
+import javafx.event.Event;
+import javafx.stage.WindowEvent;
 import com.smartatm.desktop.updates.UpdatePresentation;
 import com.smartatm.desktop.context.ApplicationContext;
 import com.smartatm.desktop.i18n.Language;
@@ -110,7 +113,6 @@ public class WelcomeController
     private Timeline updateTimeline;
     private UpdateCheckResult updateResult;
     private Dialog<ButtonType> updateDialog;
-    private ReleaseInfo displayedRelease;
     private boolean updateChecking;
     private long updateGeneration;
     private TranslateTransition cardAnimation;
@@ -140,7 +142,7 @@ public class WelcomeController
     }
 
     private void checkForUpdate() {
-        if (disposed || updateChecking) return;
+        if (disposed || updateChecking || (updateDialog != null && updateDialog.isShowing())) return;
         updateChecking = true;
         long generation = updateGeneration;
         context.getUpdateChecker().check().whenComplete((result, error) -> {
@@ -161,10 +163,6 @@ public class WelcomeController
         updateDetailsButton.setVisible(available);
         updateDetailsButton.setManaged(available);
         updateDetailsButton.setText(french ? "Détails" : "Details");
-        if (updateDialog != null && (!available ||
-                !updateResult.release().equals(displayedRelease))) {
-            closeUpdateDialog();
-        }
 
         if (updateResult == null || updateResult.status()
                 == UpdateCheckResult.Status.UNSUPPORTED_PLATFORM) {
@@ -185,14 +183,18 @@ public class WelcomeController
         updateStatusLabel.setManaged(true);
     }
 
+    private boolean canInstallUpdate() {
+        return !disposed && navigation.getCurrentScreen() == Screen.WELCOME
+                && !navigation.isSessionEnding()
+                && context.getSelectedCard().isEmpty()
+                && context.getSessionManager().current().isEmpty()
+                && !context.getApplicationShutdownManager().isShuttingDown()
+                && !context.getSessionLifecycleManager().isTerminating();
+    }
+
     @FXML
     private void handleUpdateDetails() {
-        if (disposed || navigation.getCurrentScreen() != Screen.WELCOME
-                || context.getSelectedCard().isPresent()
-                || context.getSessionManager().current().isPresent()
-                || context.getApplicationShutdownManager().isShuttingDown()
-                || context.getSessionLifecycleManager().isTerminating()
-                || (updateDialog != null && updateDialog.isShowing())) {
+        if (!canInstallUpdate() || (updateDialog != null && updateDialog.isShowing())) {
             return;
         }
 
@@ -200,14 +202,23 @@ public class WelcomeController
         if (presentation.isEmpty()) return;
 
         try {
-            var dialog = UpdateManagerDialog.create(
-                    updateDetailsButton.getScene().getWindow(), presentation.get());
-            displayedRelease = presentation.get().release();
+            var owner = updateDetailsButton.getScene().getWindow();
+            var action = InstallerHandoff.forApplication(presentation.get().installedVersion())
+                    .map(handoff -> new UpdateManagerDialog.InstallAction(
+                            this::canInstallUpdate, handoff::prepare, () -> {
+                                if (!canInstallUpdate()) throw new IllegalStateException("Installation not allowed");
+                                // Trigger the existing stage close handler, not Platform.exit directly.
+                                Event.fireEvent(owner, new WindowEvent(owner, WindowEvent.WINDOW_CLOSE_REQUEST));
+                                if (navigation.getCurrentScreen() != null) {
+                                    throw new IllegalStateException("Application did not start secure shutdown");
+                                }
+                            }, false)).orElse(null);
+            var dialog = UpdateManagerDialog.create(owner, presentation.get(),
+                    new UpdateDownloader(AppConfig.API_BASE_URL, presentation.get().installedVersion()), action);
             updateDialog = dialog;
             dialog.setOnHidden(event -> {
                 if (updateDialog == dialog) {
                     updateDialog = null;
-                    displayedRelease = null;
                 }
             });
             dialog.show();
@@ -220,7 +231,6 @@ public class WelcomeController
     private void closeUpdateDialog() {
         var dialog = updateDialog;
         updateDialog = null;
-        displayedRelease = null;
         if (dialog != null) dialog.close();
     }
 

@@ -1,5 +1,7 @@
 # Phase 08.4 - SmartATM Update Manager UI
 
+Historical validation of Phase 08.4. The preview now performs a real loopback transfer in Phase 08.5; see [the current download guide](smartatm-update-download.md) for the updated behavior and test commands.
+
 The welcome footer retains the existing status. A Details/Détails button is displayed only for a verified newer release. It opens an owned, window-modal JavaFX dialog with the exact signed filename, installed and offered version, localized release notes, package size, target architecture and manifest-signature status. The UI uses the existing banking theme.
 
 The dialog is created only on the welcome screen without a selected card, active/residual session, shutdown or termination; duplicate dialogs are prevented. Periodic checks continue on the welcome screen; if the offered release changes or becomes unavailable, the details close. Leaving the welcome screen closes it. Closing the window, ESC or Later returns to the welcome screen. No background download, fake progress, package execution or forced update is introduced: 0% is displayed, downloading is explicitly marked as not enabled, and Download and install is disabled. A signed manifest is not a verified installer. Later phases will add actual transfer, package hashing and verbose events.
