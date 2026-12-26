@@ -10,6 +10,7 @@ package com.smartatm.desktop.controller;
  */
 
 import com.smartatm.desktop.config.AppConfig;
+import com.smartatm.desktop.updates.UpdateCheckResult;
 import com.smartatm.desktop.context.ApplicationContext;
 import com.smartatm.desktop.i18n.Language;
 import com.smartatm.desktop.navigation.NavigationManager;
@@ -72,6 +73,7 @@ public class WelcomeController
 
         startCardAnimation();
         startHealthMonitoring();
+        startUpdateMonitoring();
     }
 
     @Override
@@ -82,6 +84,7 @@ public class WelcomeController
     @FXML private Label connectionLabel;
     @FXML private Label terminalLabel;
     @FXML private Label versionLabel;
+    @FXML private Label updateStatusLabel;
 
     @FXML private Label welcomeTitle;
     @FXML private Label welcomeSubtitle;
@@ -98,6 +101,10 @@ public class WelcomeController
             new HealthService();
 
     private Timeline healthTimeline;
+    private Timeline updateTimeline;
+    private UpdateCheckResult updateResult;
+    private boolean updateChecking;
+    private long updateGeneration;
     private TranslateTransition cardAnimation;
 
     private boolean online = false;
@@ -114,6 +121,50 @@ public class WelcomeController
                 "v" + AppConfig.APP_VERSION
         );
 
+    }
+
+    private void startUpdateMonitoring() {
+        checkForUpdate();
+        updateTimeline = new Timeline(new KeyFrame(Duration.seconds(60),
+                event -> checkForUpdate()));
+        updateTimeline.setCycleCount(Animation.INDEFINITE);
+        updateTimeline.play();
+    }
+
+    private void checkForUpdate() {
+        if (disposed || updateChecking) return;
+        updateChecking = true;
+        long generation = updateGeneration;
+        context.getUpdateChecker().check().whenComplete((result, error) -> {
+            Platform.runLater(() -> {
+                if (disposed || generation != updateGeneration) return;
+                updateChecking = false;
+                updateResult = error == null && result != null
+                        ? result
+                        : UpdateCheckResult.of(UpdateCheckResult.Status.UNAVAILABLE);
+                refreshUpdateStatus();
+            });
+        });
+    }
+
+    private void refreshUpdateStatus() {
+        if (updateResult == null || updateResult.status()
+                == UpdateCheckResult.Status.UNSUPPORTED_PLATFORM) {
+            updateStatusLabel.setVisible(false);
+            updateStatusLabel.setManaged(false);
+            return;
+        }
+        String message = switch (updateResult.status()) {
+            case AVAILABLE -> (french ? "Mise à jour disponible : v" : "Update available: v")
+                    + updateResult.release().version();
+            case UP_TO_DATE -> french ? "Version à jour" : "Up to date";
+            case NOT_CONFIGURED -> french ? "Mises à jour non configurées" : "Updates not configured";
+            case UNAVAILABLE -> french ? "Vérification indisponible" : "Update check unavailable";
+            case UNSUPPORTED_PLATFORM -> "";
+        };
+        updateStatusLabel.setText(message);
+        updateStatusLabel.setVisible(true);
+        updateStatusLabel.setManaged(true);
     }
 
     private void startCardAnimation() {
@@ -290,6 +341,7 @@ public class WelcomeController
 
         updateLanguageButtons();
         refreshLocalizedStatus();
+        refreshUpdateStatus();
     }
 
 
@@ -322,6 +374,7 @@ public class WelcomeController
 
         updateLanguageButtons();
         refreshLocalizedStatus();
+        refreshUpdateStatus();
     }
 
     private void updateLanguageButtons() {
@@ -361,6 +414,12 @@ public class WelcomeController
     public void dispose() {
 
         disposed = true;
+        updateGeneration++;
+        updateChecking = false;
+
+        if (updateTimeline != null) {
+            updateTimeline.stop();
+        }
 
         if (healthTimeline != null) {
             healthTimeline.stop();

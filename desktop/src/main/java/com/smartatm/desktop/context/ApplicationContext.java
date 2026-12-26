@@ -5,6 +5,7 @@
 package com.smartatm.desktop.context;
 
 import com.smartatm.desktop.config.AppConfig;
+import com.smartatm.desktop.updates.UpdateChecker;
 import com.smartatm.desktop.i18n.LanguageManager;
 import com.smartatm.desktop.model.DemoCard;
 import com.smartatm.desktop.network.ApiClient;
@@ -51,6 +52,8 @@ public final class ApplicationContext {
     private final AtmService atmService;
 
     private final LanguageManager languageManager;
+
+    private final UpdateChecker updateChecker = UpdateChecker.forApplication();
 
     private DemoCard selectedCard;
 
@@ -106,6 +109,10 @@ public final class ApplicationContext {
         );
 
         atmService = new AtmService(apiClient);
+    }
+
+    public UpdateChecker getUpdateChecker() {
+        return updateChecker;
     }
 
     public ApiClient getApiClient() {

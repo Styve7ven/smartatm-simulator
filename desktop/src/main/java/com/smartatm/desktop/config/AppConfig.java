@@ -5,6 +5,8 @@
 package com.smartatm.desktop.config;
 
 import java.time.Duration;
+import java.io.IOException;
+import java.util.Properties;
 /**
  *
  * @author styve-ndabo
@@ -19,7 +21,7 @@ public class AppConfig {
             "SmartATM Simulator";
 
     public static final String APP_VERSION =
-            "1.0.0";
+            readBuildVersion();
 
     public static final String TERMINAL_ID =
             "ATM-001";
@@ -46,6 +48,22 @@ public class AppConfig {
 
     public static final Duration SESSION_WARNING_THRESHOLD =
             Duration.ofSeconds(30);
+
+    private static String readBuildVersion() {
+        try (var resource = AppConfig.class.getResourceAsStream("version.properties")) {
+            if (resource != null) {
+                Properties properties = new Properties();
+                properties.load(resource);
+                String version = properties.getProperty("version", "").replaceFirst("-SNAPSHOT$", "");
+                if (version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) {
+                    return version;
+                }
+            }
+        } catch (IOException | IllegalArgumentException ignored) {
+            // A missing build version disables update checks, not banking.
+        }
+        return "unknown";
+    }
 
     private AppConfig() {
     }

@@ -171,8 +171,12 @@
 
             <Region HBox.hgrow="ALWAYS"/>
 
+            <Label fx:id="updateStatusLabel"
+                   visible="false"
+                   managed="false"
+                   styleClass="text-accent"/>
+
             <Label fx:id="versionLabel"
-                   text="v1.0.0"
                    styleClass="text-muted"/>
 
         </HBox>

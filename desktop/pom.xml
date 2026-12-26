@@ -9,7 +9,7 @@
 
     <groupId>com.smartatm</groupId>
     <artifactId>smartatm-desktop</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.1-SNAPSHOT</version>
 
     <name>SmartATM Desktop</name>
     <description>Smart Bank ATM Desktop Simulator</description>
@@ -104,6 +104,23 @@
 
     <!-- Build -->
     <build>
+        <!-- Filter ONLY build-version metadata. Public keys and FXML stay byte-exact. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>com/smartatm/desktop/config/version.properties</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>com/smartatm/desktop/config/version.properties</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
 
             <!-- Maven Compiler -->
