@@ -9,24 +9,37 @@ The project demonstrates desktop application development, secure API
 integration, transactional consistency, asynchronous communication,
 and automated software testing.
 
-**MVP status:** core banking workflows and desktop UI/UX validation are
-complete. Application packaging and distribution remain pending.
+**MVP status:** complete for the validated demonstration scope. The
+native desktop packages, LAN client-server deployment and Windows
+self-update workflow have been validated.
+
+**Latest demonstrated Windows release:** 1.1.1, upgraded from 1.1.0
+through the LAN update service. Linux native packaging was validated
+separately in Phase 07. See the
+[release and demonstration guide](docs/smartatm-release-demo.md).
 
 ## Architecture
 
 ```text
-JavaFX Desktop Application
-            |
-       REST / JSON
-            |
-       Laravel API
-            |
-       MySQL Database
+ Ubuntu desktop client       Windows desktop clients
+     (JavaFX)                  (JavaFX + updater)
+           |                         |
+           +-------- REST / JSON ---+
+                        |
+                 Laravel API (LAN)
+                   /          \
+             MySQL          Private MSI storage
+          banking data       signed releases
 ```
 
 The desktop application manages user interaction and virtual ATM
 operations, while the backend handles authentication, banking rules,
-account balances, and transaction persistence.
+account balances, and transaction persistence. Clients access the database
+through the API, not through a direct database connection. The server
+also distributes immutable Windows releases; clients independently
+authenticate the release metadata and verify the package before executing
+the native installer. Banking operations require an available API;
+offline banking and physical ATM peripherals are outside the MVP.
 
 ## Technology Stack
 
@@ -106,6 +119,22 @@ account balances, and transaction persistence.
   and reduced window sizes
 - French and English interfaces
 
+### Native Distribution and Updates
+
+- Linux x64 native app image and Debian package with bundled Java runtime.
+- Windows x64 per-user MSI, built by GitHub Actions with a bundled runtime.
+- Configurable API base URL and validated access from multiple LAN clients.
+- Maven-controlled desktop version and periodic update discovery at welcome.
+- RSA-signed release manifests and a public key pinned in the client.
+- Asynchronous package transfer, byte count, progress, SHA-256 verification,
+  cancellation and retry.
+- Explicit installation consent and secure shutdown before Windows Installer.
+- Interactive installer UI and verbose handoff/installer logs.
+- Actual 1.1.0 to 1.1.1 Windows upgrade validated on a separate PC.
+
+See [deployment and demonstration](docs/smartatm-release-demo.md) for
+packaging, publishing, security boundaries and acceptance evidence.
+
 ## Getting Started
 
 ### Prerequisites
@@ -157,6 +186,14 @@ Use the application's configured demonstration cards and PINs.
 The same banking workflows are available in French and English.
 All cash and accounts used in the demonstration are simulated.
 
+For a distributed demonstration, run the API on the Ubuntu server
+and connect the installed Windows client over the same LAN. Review
+the current version and update status before login, demonstrate the
+banking operations, then return to the welcome screen to demonstrate
+update detection. The [release and demonstration guide](docs/smartatm-release-demo.md)
+also describes how to reproduce a real upgrade with a new signed release
+without overwriting publication history.
+
 ## Automated Testing
 
 Historical standard-run results at the Phase 05 cash deposit milestone:
@@ -176,11 +213,21 @@ A separate integration test run successfully passed all nine tests.
 Together with the Phase 05 standard validation, this brought the
 historical total number of validated automated tests to 470.
 
-The latest Phase 06.2.E.01 standard Maven run also passed all 299
-ordinary desktop tests. No additional Maven dependencies were introduced
-during the validated UI/UX improvements. The historical backend results
-are not a new backend test run; integration tests are not counted as
-passed by the standard run.
+Latest reported standard automated validation (Phase 08.6):
+
+| Test suite | Passed |
+|---|---:|
+| Laravel backend | 175 |
+| Java desktop ordinary Maven tests | 350 |
+| **Total (standard suites)** | **525** |
+
+These are the reported passing suite totals, not a count of manual
+acceptance criteria. The nine historical integration tests are not
+included in the 525 total or claimed as rerun in Phase 08.6.
+Phase 08.7 separately validated the actual Windows upgrade in 19/19
+manual acceptance checks, including banking regression checks.
+No additional Maven dependencies were introduced during the
+validated UI/UX and updater phases.
 
 Use a dedicated test database when running backend tests, so the
 demonstration database is not affected.
@@ -231,7 +278,13 @@ banknote operations, and resizing. No functional regression was reported.
 - [x] Transaction history
 - [x] Virtual cash deposit
 - [x] Final MVP UI/UX improvements
-- [ ] Application packaging and distribution
+- [x] Application packaging and distribution (Linux app image, DEB, Windows MSI)
+- [x] Multi-client LAN demonstration
+- [x] Signed release publication and update discovery
+- [x] Verified asynchronous downloads and verbose native installer handoff
+- [x] Actual Windows upgrade (1.1.0 to 1.1.1)
+- [ ] Production transport security, release lifecycle hardening and recovery
+- [ ] Optional persistent offline/reconciliation and hardware simulation improvements
 
 ## Development Approach
 

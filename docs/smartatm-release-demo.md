@@ -158,7 +158,9 @@ newly built artifact before claiming validation of any subsequent version.
 4. Run the GitHub Actions workflow **SmartATM Windows MSI** on that commit
    or branch. Supply the full API base URL in its optional api_url input
    for the intended demonstration deployment, for example
-   http://192.168.0.2:8090/api/v1 (replace the host if necessary).
+   `http://LAN_SERVER_IP:8090/api/v1` (replace LAN_SERVER_IP with the actual IPv4 address).
+   For a public portfolio artifact, leave the deployment-specific default
+   unset and configure the API locally on the client.
 5. Download the smartatm-windows-x64 artifact containing the MSI and
    adjacent SHA-256 file. Verify the actual bytes, then install the
    package on the test Windows PC.
@@ -172,7 +174,7 @@ for build commands and artifact names.
 ## 4. LAN deployment
 
 Use a controlled demonstration LAN with synthetic accounts only. The
-validated example server address was 192.168.0.2/24 and API port 8090.
+validated LAN deployment used an Ubuntu server and API port 8090.
 These are example deployment values, not fixed product requirements.
 Confirm the actual Ubuntu interface and address first:
 
@@ -187,7 +189,8 @@ demo data procedure, run the API from backend/:
 
 ```bash
 php artisan migrate
-php artisan serve --host=192.168.0.2 --port=8090
+LAN_SERVER_IP="REPLACE_WITH_UBUNTU_LAN_IP"
+php artisan serve --host="$LAN_SERVER_IP" --port=8090
 ```
 
 Adjust the host for the actual LAN. Do not use migrate:fresh on existing
@@ -199,8 +202,9 @@ If the restricted LAN rule is already present, leave it in place.
 On Windows, check transport and configuration before login:
 
 ```powershell
-Test-NetConnection 192.168.0.2 -Port 8090
-Invoke-RestMethod 'http://192.168.0.2:8090/api/v1/updates/latest?platform=windows&arch=x64'
+$LanServerIp = 'REPLACE_WITH_UBUNTU_LAN_IP'
+Test-NetConnection -ComputerName $LanServerIp -Port 8090
+Invoke-RestMethod "http://${LanServerIp}:8090/api/v1/updates/latest?platform=windows&arch=x64"
 ```
 
 Set the installed client's API base URL through the build's default

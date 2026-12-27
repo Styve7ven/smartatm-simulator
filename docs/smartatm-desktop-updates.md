@@ -77,7 +77,7 @@ Choose a strong passphrase; it is entered interactively. Back up the encrypted p
 Set the absolute public key path in `backend/.env` (example; replace with your actual path):
 
 ```dotenv
-SMARTATM_UPDATE_PUBLIC_KEY_PATH=/home/styve-ndabo/.local/share/smartatm-signing/release-public.pem
+SMARTATM_UPDATE_PUBLIC_KEY_PATH=/path/to/trusted/release-public.pem
 ```
 
 Then run `php artisan config:clear` and restart the running Laravel server if necessary. Never put a private key in this config. Treat a missing/invalid public key as a publication failure.
@@ -113,14 +113,17 @@ php artisan smartatm:updates:publish "$MANIFEST" "$SIGNATURE" "$MSI"
 
 If prepare or signing fails, STOP; do not publish. The helper deliberately refuses to overwrite an existing manifest. In a split signing/server context, copy the signed manifest, signature and same MSI to the server and run the publish command there. If publication is interrupted before insertion, an unreachable storage orphan may remain; no partial package has a public route. Never turn the storage directory into a public static directory.
 
-From the LAN:
+From the LAN (replace the placeholder with the actual server IPv4 address):
 
 ```bash
+LAN_SERVER_IP="REPLACE_WITH_UBUNTU_LAN_IP"
+API_BASE_URL="http://${LAN_SERVER_IP}:8090/api/v1"
+
 curl --fail-with-body \
-  'http://192.168.0.2:8090/api/v1/updates/latest?platform=windows&arch=x64'
+  "$API_BASE_URL/updates/latest?platform=windows&arch=x64"
 
 curl --fail --output /tmp/SmartATM-download-test.msi \
-  'http://192.168.0.2:8090/api/v1/updates/releases/1.0.0/download'
+  "$API_BASE_URL/updates/releases/1.0.0/download"
 sha256sum /tmp/SmartATM-download-test.msi
 ```
 

@@ -47,7 +47,7 @@ New tests use temporary in-memory RSA keys and local loopback HTTP servers; they
 
 ## Windows demonstration
 
-1. Build the 1.0.1 MSI through the existing GitHub workflow with the real LAN API URL (192.168.0.2:8090/api/v1 with the http scheme in the present demo), after committing the public key. Install locally on the test PC.
+1. Build the 1.0.1 MSI through the existing GitHub workflow with the real LAN API URL (for example `http://LAN_SERVER_IP:8090/api/v1`, replacing LAN_SERVER_IP with the real server IPv4 address), after committing the public key. Install locally on the test PC.
 2. If the existing published release is 1.0.0, the footer indicates "Up to date" on this client. Verify FR/EN and that login, withdrawals and deposits still work.
 3. To exercise a *real* newer release, build a separate detection-only 1.0.2 MSI by changing only the POM version from 1.0.1-SNAPSHOT to 1.0.2-SNAPSHOT (commit/push for CI). Test the actual artifact first. Publish the real 1.0.2 MSI using the manifest/signature process in docs/smartatm-desktop-updates.md, with a release note indicating a detection-only test. Do not publish dummy files to the real catalog. Do not install this test package solely to run the detection test.
 4. Reopen the 1.0.1 client (or wait for the next 60-second welcome-screen check). It should display "Update available: v1.0.2" but not offer installation at this stage. Switching languages translates the status; entering a banking session is unaffected.

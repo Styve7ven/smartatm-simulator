@@ -123,18 +123,23 @@ Future improvement:
 ### TD-007 - Application Distribution
 
 Priority: Medium
-Status: Deferred
+Status: MVP scope completed; residual improvements deferred
 
-The application is currently executed using the development
-environment. The MVP UI/UX milestone is complete; packaging and
-distribution are the next delivery milestone and remain unimplemented.
+Phase 07 delivered a native Linux app image, Debian package and Windows
+x64 MSI with the Java runtime bundled, including installation and
+multi-client LAN validation. The build scripts and Windows CI workflow
+are available, and Phase 08.7 validated a real MSI upgrade.
 
-Future improvement:
+Remaining future improvement:
 
-- Package the JavaFX application.
-- Provide reproducible environment configuration.
-- Document demonstration data initialization.
-- Provide installation and deployment instructions.
+- Extend packaging and installation validation to additional OS versions,
+  architectures and clean environments.
+- Revalidate Linux packages for subsequent releases.
+- Document reproducible demonstration data initialization and configuration
+  on additional machines.
+- Add formal release retention, reproducibility and distribution procedures.
+
+See [the release guide](../docs/smartatm-release-demo.md).
 
 ### TD-008 - Advanced Transaction History
 
@@ -166,6 +171,36 @@ Future improvement:
 - Simulate invalid or rejected banknotes.
 - Define persistent acceptance and recovery states independently of
   the banking transaction result.
+
+### TD-010 - Update Trust, Transport and Release Lifecycle
+
+Priority: High before deployment outside the isolated demo LAN
+Status: MVP scope completed; production hardening deferred
+
+The Phase 08 workflow authenticates signed release manifests with a
+pinned RSA public key, verifies the exact downloaded size and SHA-256,
+rejects downgrades and uses an explicit, guarded Windows Installer
+handoff. Phase 08.7 validated the real upgrade from 1.1.0 to 1.1.1.
+
+Remaining future improvement:
+
+- Deploy trusted HTTPS for all API traffic, not just update downloads.
+  HTTP on a trusted demonstration LAN does not protect PINs, tokens
+  or other banking data from interception.
+- Add explicit manifest freshness and replay/freeze protection,
+  key rotation/revocation and an emergency recovery policy.
+- Add Windows Authenticode signing and a controlled release approval
+  process; detached manifest signing is not Authenticode.
+- Add recovery and retention for abandoned staging directories and
+  interrupted publication, and a supported rollback/recovery procedure.
+- Strengthen multi-instance coordination and validate update behavior
+  under interrupted installations and additional Windows configurations.
+- Implement distributed storage/locking if the update service becomes
+  multi-instance. Automatic updates currently target Windows x64 only.
+
+Automatic rollback, reboot, application relaunch and unattended
+installation are not implemented. The user authorizes installation,
+and relaunches the upgraded client manually.
 
 ## Resolution Strategy
 

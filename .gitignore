@@ -24,3 +24,12 @@ Thumbs.db
 *.tar.gz
 
 /desktop/nbproject/
+
+# Private signing material (keep public PEMs versioned)
+release-private.pem
+*-private.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
