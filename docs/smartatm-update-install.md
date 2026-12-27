@@ -111,10 +111,12 @@ Eleven new ordinary Maven tests use fake process handles and temporary paths
 to validate staging, permission, scripts/arguments, hash and size rejection,
 version/path validation, startup/readiness failure, dead helper, cancellation,
 interruption and platform gating. The PowerShell resource is checked
-statically, not executed on Ubuntu. Native Windows behavior, including actual
-MSI major upgrade, post-exit waiting, exit-code logging and cleanup, is reserved
-for the physical Windows PC in Phase 08.7. The validated baseline should be
-built as 1.1.0 after commit/push, then a distinct 1.1.1 release built and published.
+statically, not executed on Ubuntu. Native Windows behavior was reserved for the physical Windows PC in
+Phase 08.7. That phase subsequently validated the actual 1.1.0 to 1.1.1
+upgrade in 19/19 acceptance checks, including secure shutdown, Windows
+Installer execution, diagnostic logs, package cleanup and banking regression.
+See the [release and demonstration guide](smartatm-release-demo.md) for
+the consolidated validation and instructions for a future new release.
 Never republish different bytes under the same signed version.
 
 Expected totals: 350 ordinary Maven tests (339 + 11), 175 Laravel tests.
