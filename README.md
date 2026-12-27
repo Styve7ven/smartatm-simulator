@@ -26,10 +26,21 @@ is the latest demonstrated Windows client; Linux packaging was validated
 separately in Phase 07. Test counts and manual acceptance results are
 reported milestone results, not live CI metrics.
 
-[Architecture](#architecture) · [Features](#features) ·
+[Visual demo](docs/smartatm-visual-demo.md) · [Architecture](#architecture) · [Features](#features) ·
 [Windows update workflow](#windows-update-workflow) ·
 [Getting started](#getting-started) · [Testing](#testing) ·
 [Documentation](#documentation)
+
+## In action
+
+![SmartATM withdrawal selection on Windows with USD and CDF accounts](docs/assets/screenshots/windows-withdrawal-selection.jpg)
+
+*Real Windows desktop client: bilingual banking interface, account selection,
+quick amounts, validation and session countdown.*
+
+Explore the [visual demonstration](docs/smartatm-visual-demo.md) for the
+banking workflows, native Windows deployment and the complete verified
+update sequence.
 
 ## Features
 
@@ -103,8 +114,15 @@ release signing, not Windows Authenticode. Automatic updates currently
 target Windows x64 only; installation requires consent and relaunch is
 manual.
 
+![Windows update manager showing RSA manifest verification and SHA-256 verified at 100 percent](docs/assets/updates/windows-update-sha256-verified.jpg)
+
+*Actual 1.1.0 to 1.1.1 upgrade: verified manifest, downloaded MSI and
+SHA-256 validation before installation consent.*
+
 See the [release and demonstration guide](docs/smartatm-release-demo.md)
-for build scripts, LAN setup, publication and acceptance evidence.
+for build scripts, LAN setup, publication and acceptance evidence, and
+the [visual update sequence](docs/smartatm-visual-demo.md#windows-update-sequence)
+for screenshots of the real upgrade.
 
 ## Getting started
 
@@ -197,6 +215,7 @@ for historical test counts, UI/UX criteria and the development roadmap.
 
 | Document | Contents |
 | --- | --- |
+| [Visual demonstration](docs/smartatm-visual-demo.md) | Original screenshots of Windows banking, Ubuntu deposit, MSI packaging and verified update |
 | [Feature and validation reference](docs/smartatm-features-and-validation.md) | Detailed features, test history and roadmap |
 | [Release and demonstration guide](docs/smartatm-release-demo.md) | Native packaging, LAN deployment, real upgrade validation |
 | [Release catalog](docs/smartatm-desktop-updates.md) | Manifest signing and publication |
