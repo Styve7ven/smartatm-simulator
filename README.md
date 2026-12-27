@@ -17,16 +17,19 @@ connection or physical cash is involved.
 | Backend | Laravel, PHP, Sanctum, MySQL, REST / JSON |
 | Quality | **525 automated tests passed** in the latest reported standard suites |
 | User experience | **77/77** original UI/UX acceptance criteria validated |
-| Distribution | Linux x64 app image and DEB; Windows x64 MSI; bundled Java runtime |
+| Distribution | [Public release v1.1.2](https://github.com/Styve7ven/smartatm-simulator/releases/tag/v1.1.2): Linux amd64 DEB, Windows x64 MSI, bundled Java runtime |
 | Deployment | Windows desktop client connected to an Ubuntu API over a LAN |
 | Updates | **Windows 1.1.0 to 1.1.1** upgrade demonstrated, 19/19 acceptance checks |
 
-The MVP is complete for the validated demonstration scope. Version 1.1.1
-is the latest demonstrated Windows client; Linux packaging was validated
-separately in Phase 07. Test counts and manual acceptance results are
-reported milestone results, not live CI metrics.
+The MVP is complete for the validated demonstration scope. The first public
+release, [v1.1.2](https://github.com/Styve7ven/smartatm-simulator/releases/tag/v1.1.2), provides independently configured native Windows
+and Linux installers. Both public packages were validated in Phase 02.4.
+The real automatic Windows upgrade remains the demonstrated 1.1.0 to 1.1.1
+sequence. Test counts and manual acceptance results are reported milestone
+results, not live CI metrics.
 
-[Visual demo](docs/smartatm-visual-demo.md) · [Architecture](#architecture) · [Features](#features) ·
+[Download v1.1.2](https://github.com/Styve7ven/smartatm-simulator/releases/tag/v1.1.2) · [Visual demo](docs/smartatm-visual-demo.md) ·
+[Architecture](#architecture) · [Features](#features) ·
 [Windows update workflow](#windows-update-workflow) ·
 [Getting started](#getting-started) · [Testing](#testing) ·
 [Documentation](#documentation)
@@ -128,38 +131,30 @@ for screenshots of the real upgrade.
 
 ### Prerequisites
 
-- JDK 21 and Maven for development
-- PHP and Composer compatible with the backend's `composer.json`
-- MySQL; Docker if using the containerized database environment
-
-The following is a development launch overview, not a complete clean-machine
-installation guide. Configure a dedicated local demonstration database and
-Laravel environment before proceeding.
+- A local PHP/Composer environment compatible with the backend's
+  `composer.json`, and MySQL (Docker Compose or an existing local server).
+- Windows x64 or a compatible Linux amd64 environment for the native client.
+- JDK 21 and Maven only if running the desktop from source.
 
 ### 1. Backend
 
-From the repository root:
-
-```bash
-cd backend
-composer install
-```
-
-Create the local environment from the committed example if it does not
-already exist. Configure the database connection, initialize the application
-key if absent, apply migrations and initialize the demonstration data using
-the project's seeder. Do not overwrite an existing database or environment.
-
-After configuration, from `backend/`:
-
-```bash
-php artisan migrate
-php artisan serve --host=127.0.0.1 --port=8090
-```
+Follow the [local backend quick start](backend/README.md). It documents
+database initialization, the two separate environment files, the guarded
+demo seeder and the API health check. Use a new dedicated demo database.
+The GitHub release does not include or host a banking server.
 
 ### 2. Desktop
 
-In a separate terminal, from the repository root:
+Download the [public release v1.1.2](https://github.com/Styve7ven/smartatm-simulator/releases/tag/v1.1.2) and its matching
+SHA-256 file. Verify the checksum before installing the correct package.
+
+- Windows x64: compare `Get-FileHash SmartATM-1.1.2.msi -Algorithm SHA256`
+  with the value in the adjacent checksum file.
+- Linux amd64: run `sha256sum -c smartatm_1.1.2-1_amd64.deb.sha256`
+  beside the downloaded package and checksum file.
+
+The native packages include the Java runtime. To run from source instead,
+from the repository root:
 
 ```bash
 cd desktop
@@ -168,7 +163,7 @@ mvn clean javafx:run
 
 The local API default is `http://127.0.0.1:8090/api/v1`.
 For a distributed demonstration, configure the installed client with the
-actual LAN API base URL rather than the local default. See the
+actual LAN API base URL. See the
 [LAN and native installation instructions](docs/smartatm-release-demo.md).
 
 ### 3. Try the banking workflows
@@ -216,6 +211,7 @@ for historical test counts, UI/UX criteria and the development roadmap.
 | Document | Contents |
 | --- | --- |
 | [Visual demonstration](docs/smartatm-visual-demo.md) | Original screenshots of Windows banking, Ubuntu deposit, MSI packaging and verified update |
+| [Local backend quick start](backend/README.md) | MySQL, Laravel environment, demo data and API setup |
 | [Feature and validation reference](docs/smartatm-features-and-validation.md) | Detailed features, test history and roadmap |
 | [Release and demonstration guide](docs/smartatm-release-demo.md) | Native packaging, LAN deployment, real upgrade validation |
 | [Release catalog](docs/smartatm-desktop-updates.md) | Manifest signing and publication |

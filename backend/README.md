@@ -1,58 +1,148 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SmartATM backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The Laravel REST API owns authentication, authorization, banking rules,
+transaction persistence and the optional signed Windows-release catalog.
 
-## About Laravel
+[Project overview](../README.md) · [Visual demonstration](../docs/smartatm-visual-demo.md) ·
+[Release guide](../docs/smartatm-release-demo.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Local demonstration setup
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Use a **new, dedicated demonstration database** with synthetic data.
+Do not point this procedure at a production database or an existing
+banking installation. These commands assume a Linux/Ubuntu development
+host and an available TCP port 8090.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Requirements
 
-## Learning Laravel
+- PHP and Composer satisfying [composer.json](composer.json), including PDO MySQL.
+- MySQL 8.4, either installed locally or provided through Docker Compose.
+- Git and curl for the commands below.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The desktop installer includes its own Java runtime. JDK 21 and Maven
+are required only when running or building the desktop from source.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Prepare MySQL
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+From the repository root, if using the existing MySQL Compose service:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+test -f .env || cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edit the root `.env`: replace both `CHANGE_ME` placeholders in
+`MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` with distinct local-only
+passwords. Keep the dedicated database and user names or choose new ones.
+Do not commit the resulting file.
 
-## Contributing
+```bash
+docker compose up -d mysql
+docker compose ps
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Wait for MySQL to become healthy. The Compose service maps container
+port 3306 to host **127.0.0.1:3307**; it does not need to be reachable
+from desktop clients. Do not remove existing volumes to resolve a
+credential mismatch. If that port is occupied or a database was already
+initialized with different credentials, use a dedicated local MySQL
+instance or resolve the configuration before proceeding.
 
-## Code of Conduct
+If using a locally installed MySQL server instead, create a dedicated
+empty schema and a restricted database user; use their actual connection
+parameters in step 3.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Configure Laravel
 
-## Security Vulnerabilities
+From the repository root:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cd backend
+test -f .env || cp .env.example .env
+composer install
+```
 
-## License
+Edit `backend/.env` (a separate file from the root Compose environment).
+Set `APP_ENV=local`. For the Compose service, use:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=smartatm_db
+DB_USERNAME=smartatm_user
+DB_PASSWORD=YOUR_LOCAL_MYSQL_PASSWORD
+```
+
+Replace the illustrative password with the value chosen in step 2.
+Change the database/user/port if you selected different local parameters.
+Leave `SMARTATM_UPDATE_PUBLIC_KEY_PATH` blank for an ordinary banking demo
+unless you have intentionally configured the signed release service.
+
+On a new environment with an empty `APP_KEY`, create its application key
+once. Never replace an existing working key just to relaunch the demo.
+
+```bash
+php artisan key:generate
+```
+
+After confirming that the configured database is the new dedicated demo
+database, create its tables and run the default guarded seeder:
+
+```bash
+php artisan migrate --seed
+php artisan serve --host=127.0.0.1 --port=8090
+```
+
+Do not use `migrate:fresh`, `db:wipe` or a destructive reset as a setup
+shortcut. The default DatabaseSeeder restricts demo data creation to
+local and testing environments.
+
+In another terminal, verify that the API is reachable and that its
+database status is connected:
+
+```bash
+curl --fail http://127.0.0.1:8090/api/v1/health
+```
+
+### 4. Try the desktop client
+
+Download the [v1.1.2 public release](https://github.com/Styve7ven/smartatm-simulator/releases/tag/v1.1.2) or run the desktop
+module from source. For a client on the same host, its default API base
+URL is `http://127.0.0.1:8090/api/v1`.
+
+For Windows or Linux on another machine, configure the actual LAN base
+URL after following the [controlled LAN setup](../docs/smartatm-release-demo.md);
+the localhost launch command above is not remotely reachable.
+
+With the default demo seeder, select the active simulated card ending in
+`0001` and use its **demo-only PIN 1234**. These values are fictional test
+credentials in [BankingDemoSeeder.php](database/seeders/BankingDemoSeeder.php),
+not real bank cards or real account credentials. Use only an isolated
+demonstration environment.
+
+Try a balance consultation, withdrawal, deposit, history and logout.
+The API is not publicly hosted as part of the GitHub release.
+
+## Tests
+
+From `backend/`, configure a dedicated test database/environment before
+running:
+
+```bash
+php artisan test
+```
+
+Do not run database-resetting tests against a valuable database.
+The [validation record](../docs/smartatm-features-and-validation.md)
+distinguishes standard test-suite results from manual acceptance and
+integration-test milestones.
+
+## Optional signed Windows update service
+
+The GitHub public release and the Laravel update catalog are separate.
+To configure a private demonstration release service, follow
+[release catalog and signing](../docs/smartatm-desktop-updates.md).
+Never put private signing keys or live secrets in Git.
+
+This project is an educational simulator, not a production banking
+service. See [scope and limitations](../README.md#scope-and-limitations).
