@@ -1,309 +1,224 @@
-
 # SmartATM Simulator
 
-SmartATM Simulator is a desktop banking application that simulates
-essential Automated Teller Machine (ATM) operations through a JavaFX
-interface connected to a Laravel REST API.
+**A JavaFX desktop banking simulator backed by a Laravel REST API.**
 
-The project demonstrates desktop application development, secure API
-integration, transactional consistency, asynchronous communication,
-and automated software testing.
+SmartATM demonstrates end-to-end desktop engineering: a responsive
+bilingual interface, transactional banking services, native installation,
+multi-client LAN deployment, and a verified Windows update workflow.
 
-**MVP status:** complete for the validated demonstration scope. The
-native desktop packages, LAN client-server deployment and Windows
-self-update workflow have been validated.
+An educational project built with synthetic banking data. No real bank
+connection or physical cash is involved.
 
-**Latest demonstrated Windows release:** 1.1.1, upgraded from 1.1.0
-through the LAN update service. Linux native packaging was validated
-separately in Phase 07. See the
-[release and demonstration guide](docs/smartatm-release-demo.md).
+## Project at a glance
+
+| Area | Demonstrated capability |
+| --- | --- |
+| Desktop | Java 21, JavaFX 21, asynchronous HTTP communication |
+| Backend | Laravel, PHP, Sanctum, MySQL, REST / JSON |
+| Quality | **525 automated tests passed** in the latest reported standard suites |
+| User experience | **77/77** original UI/UX acceptance criteria validated |
+| Distribution | Linux x64 app image and DEB; Windows x64 MSI; bundled Java runtime |
+| Deployment | Windows desktop client connected to an Ubuntu API over a LAN |
+| Updates | **Windows 1.1.0 to 1.1.1** upgrade demonstrated, 19/19 acceptance checks |
+
+The MVP is complete for the validated demonstration scope. Version 1.1.1
+is the latest demonstrated Windows client; Linux packaging was validated
+separately in Phase 07. Test counts and manual acceptance results are
+reported milestone results, not live CI metrics.
+
+[Architecture](#architecture) · [Features](#features) ·
+[Windows update workflow](#windows-update-workflow) ·
+[Getting started](#getting-started) · [Testing](#testing) ·
+[Documentation](#documentation)
+
+## Features
+
+- **Authentication:** virtual card selection, PIN login, token-based sessions,
+  inactivity warnings, expiration and secure logout.
+- **Banking:** USD/CDF balances, cash withdrawal with virtual note dispensing,
+  virtual note deposit, and the 20 most recent authorized transactions.
+- **Transaction reliability:** idempotent requests, duplicate debit/credit
+  prevention, database transactions, and reconciliation after uncertain
+  network outcomes. Eligible pending operations can be recovered after
+  reauthentication within the same application process.
+- **Desktop experience:** dark theme, keyboard input and focus states, compact
+  responsive layouts, live banknote totals, and French/English interfaces.
+- **Distribution:** native Windows and Linux packages, configurable API
+  endpoint, and a Windows update manager with progress, cancellation, retry
+  and explicit installation consent.
 
 ## Architecture
 
 ```text
- Ubuntu desktop client       Windows desktop clients
-     (JavaFX)                  (JavaFX + updater)
-           |                         |
-           +-------- REST / JSON ---+
-                        |
-                 Laravel API (LAN)
-                   /          \
-             MySQL          Private MSI storage
-          banking data       signed releases
+ Ubuntu / Linux desktop        Windows x64 desktop
+      JavaFX                       JavaFX + updater
+         |                               |
+         +-------- REST / JSON ----------+
+                         |
+                   Laravel REST API
+                    /             \
+              MySQL database    Private MSI storage
+              banking data      signed release catalog
 ```
 
-The desktop application manages user interaction and virtual ATM
-operations, while the backend handles authentication, banking rules,
-account balances, and transaction persistence. Clients access the database
-through the API, not through a direct database connection. The server
-also distributes immutable Windows releases; clients independently
-authenticate the release metadata and verify the package before executing
-the native installer. Banking operations require an available API;
-offline banking and physical ATM peripherals are outside the MVP.
+The desktop handles interaction, session lifecycle and asynchronous API
+communication. Laravel owns authentication, authorization, banking rules
+and transaction persistence. Clients never connect directly to MySQL.
+Banking requires a reachable API; offline banking is outside the MVP.
 
-## Technology Stack
+| Layer | Technologies |
+| --- | --- |
+| Desktop | Java 21, JavaFX 21, Maven, Java HTTP Client, Jackson |
+| API and data | PHP, Laravel, Laravel Sanctum, MySQL |
+| Tests | JUnit 5, PHPUnit |
+| Packaging | jpackage, bundled Java runtime, Linux DEB, Windows MSI, GitHub Actions |
 
-### Desktop
+## Windows update workflow
 
-- Java 21
-- JavaFX 21
-- Maven
-- Java HTTP Client
-- Jackson
-- JUnit 5
+The update service is hosted alongside the banking API, but update discovery
+takes place at the welcome screen, independently of banking authentication.
 
-### Backend
+```text
+ Build and test MSI in CI
+          |
+ Sign release manifest and publish to Laravel
+          |
+ Client detects newer version and verifies RSA signature
+          |
+ User downloads; client verifies size and SHA-256
+          |
+ User approves installation; application shuts down safely
+          |
+ Windows Installer runs; user relaunches updated client
+```
 
-- PHP
-- Laravel
-- Laravel Sanctum
-- MySQL
-- PHPUnit
+The validated deployment used a real Windows PC communicating with an
+Ubuntu server on the same LAN. The upgrade from 1.1.0 to 1.1.1 completed
+successfully, including post-upgrade banking checks, duplicate-installation
+prevention, temporary package cleanup and installer diagnostic logs.
 
-## Implemented Features
+Release manifests are signed with RSA and verified using a pinned public
+key; package integrity is checked before handoff. This is application-level
+release signing, not Windows Authenticode. Automatic updates currently
+target Windows x64 only; installation requires consent and relaunch is
+manual.
 
-### Authentication and Security
+See the [release and demonstration guide](docs/smartatm-release-demo.md)
+for build scripts, LAN setup, publication and acceptance evidence.
 
-- Virtual bank card insertion
-- PIN authentication
-- Token-based authentication
-- Session expiration and inactivity monitoring
-- Secure logout
-- Protected banking screens
-- Secure application shutdown
-
-### Banking Operations
-
-- Multi-currency account support (USD and CDF)
-- Account balance consultation
-- Cash withdrawal
-- Predefined and custom withdrawal amounts
-- Withdrawal amount and denomination validation
-- Virtual cash deposit
-- Banknote selection and deposit amount validation
-- Deposit confirmation and account credit
-- Transaction confirmation
-- Automatic balance synchronization
-- Secure transaction history
-- Consultation of the 20 latest transactions
-- Unified multi-currency history of withdrawals and deposits
-- Signed transaction amounts with visually distinct credits and debits
-- Transaction history refresh and network error recovery
-
-### Transaction Reliability
-
-- Idempotent withdrawal and deposit requests
-- Duplicate debit and duplicate credit prevention
-- Database transaction rollback
-- Network failure handling
-- Reconciliation of uncertain withdrawals and deposits
-- Recovery of eligible pending operations after reauthentication
-  during the same application process
-- Protection against stale session responses
-
-### Virtual ATM Experience
-
-- Animated virtual cash dispensing
-- Banknote denomination calculation
-- Virtual cash insertion with banknote quantities and live totals
-- Cash collection confirmation
-- Transaction reference display
-- Consistent dark theme, branding, headers, footers, and focus states
-- Visual card selection with a fixed action bar
-- Horizontal PIN entry layout with on-screen and physical keyboard input
-- Two-by-two banking operation menu with USD and CDF balance cards
-- Compact withdrawal and deposit layouts with fixed amount summaries
-- Horizontal cash dispensing layout with an accessible collection action
-- Session and inactivity indicators with expiration warnings
-- Responsive desktop layouts validated at 1920 x 1080, 1366 x 768,
-  and reduced window sizes
-- French and English interfaces
-
-### Native Distribution and Updates
-
-- Linux x64 native app image and Debian package with bundled Java runtime.
-- Windows x64 per-user MSI, built by GitHub Actions with a bundled runtime.
-- Configurable API base URL and validated access from multiple LAN clients.
-- Maven-controlled desktop version and periodic update discovery at welcome.
-- RSA-signed release manifests and a public key pinned in the client.
-- Asynchronous package transfer, byte count, progress, SHA-256 verification,
-  cancellation and retry.
-- Explicit installation consent and secure shutdown before Windows Installer.
-- Interactive installer UI and verbose handoff/installer logs.
-- Actual 1.1.0 to 1.1.1 Windows upgrade validated on a separate PC.
-
-See [deployment and demonstration](docs/smartatm-release-demo.md) for
-packaging, publishing, security boundaries and acceptance evidence.
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Java Development Kit 21
-- Maven
-- PHP and Composer
-- MySQL
-- Docker, when using the containerized database environment
+- JDK 21 and Maven for development
+- PHP and Composer compatible with the backend's `composer.json`
+- MySQL; Docker if using the containerized database environment
 
-### Backend
+The following is a development launch overview, not a complete clean-machine
+installation guide. Configure a dedicated local demonstration database and
+Laravel environment before proceeding.
 
-Navigate to the backend directory and install Composer dependencies.
+### 1. Backend
 
-Configure the Laravel environment and MySQL connection using the
-project's local environment configuration.
-
-Apply the database migrations and initialize the banking demonstration
-data before starting the API.
+From the repository root:
 
 ```bash
 cd backend
 composer install
-php artisan migrate
-php artisan serve
 ```
 
-### Desktop
+Create the local environment from the committed example if it does not
+already exist. Configure the database connection, initialize the application
+key if absent, apply migrations and initialize the demonstration data using
+the project's seeder. Do not overwrite an existing database or environment.
 
-Ensure the backend API is running and the desktop API configuration
-matches its address.
+After configuration, from `backend/`:
+
+```bash
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8090
+```
+
+### 2. Desktop
+
+In a separate terminal, from the repository root:
 
 ```bash
 cd desktop
 mvn clean javafx:run
 ```
 
-## Demonstration Walkthrough
+The local API default is `http://127.0.0.1:8090/api/v1`.
+For a distributed demonstration, configure the installed client with the
+actual LAN API base URL rather than the local default. See the
+[LAN and native installation instructions](docs/smartatm-release-demo.md).
 
-Use the application's configured demonstration cards and PINs.
+### 3. Try the banking workflows
 
-1. Select a virtual card and authenticate with its demonstration PIN.
-2. Review the USD and CDF account balances.
-3. Withdraw a supported amount, confirm it, and collect the virtual notes.
-4. Deposit virtual notes into either currency account.
-5. Review the updated balances and latest transactions.
-6. End the session and verify that the card is ejected.
+1. Select a demonstration card and enter its demo PIN.
+2. Check the USD and CDF balances.
+3. Withdraw a supported amount and collect the simulated banknotes.
+4. Deposit virtual notes and confirm the amount.
+5. Review the updated balances and transaction history.
+6. End the session and verify card ejection.
 
-The same banking workflows are available in French and English.
-All cash and accounts used in the demonstration are simulated.
+The same workflows are available in English and French.
 
-For a distributed demonstration, run the API on the Ubuntu server
-and connect the installed Windows client over the same LAN. Review
-the current version and update status before login, demonstrate the
-banking operations, then return to the welcome screen to demonstrate
-update detection. The [release and demonstration guide](docs/smartatm-release-demo.md)
-also describes how to reproduce a real upgrade with a new signed release
-without overwriting publication history.
-
-## Automated Testing
-
-Historical standard-run results at the Phase 05 cash deposit milestone:
-
-| Test suite | Passed | Skipped |
-|---|---:|---:|
-| Laravel backend (911 assertions) | 162 | 0 |
-| Java desktop ordinary tests | 299 | 0 |
-| Java desktop integration tests (standard run) | 0 | 9 |
-| Total (standard validation) | 461 | 9 |
-
-The Phase 05 standard Maven test run completed successfully with no
-failures or errors. The nine integration tests require a separate run
-with the test environment enabled and a running backend API.
-
-A separate integration test run successfully passed all nine tests.
-Together with the Phase 05 standard validation, this brought the
-historical total number of validated automated tests to 470.
+## Testing
 
 Latest reported standard automated validation (Phase 08.6):
 
-| Test suite | Passed |
-|---|---:|
-| Laravel backend | 175 |
+| Suite | Passed |
+| --- | ---: |
 | Java desktop ordinary Maven tests | 350 |
-| **Total (standard suites)** | **525** |
+| Laravel backend tests | 175 |
+| **Total** | **525** |
 
-These are the reported passing suite totals, not a count of manual
-acceptance criteria. The nine historical integration tests are not
-included in the 525 total or claimed as rerun in Phase 08.6.
-Phase 08.7 separately validated the actual Windows upgrade in 19/19
-manual acceptance checks, including banking regression checks.
-No additional Maven dependencies were introduced during the
-validated UI/UX and updater phases.
+Nine integration tests passed separately at the earlier Phase 05 milestone.
+They are not counted in 525 and are not claimed as rerun in Phase 08.6.
 
-Use a dedicated test database when running backend tests, so the
-demonstration database is not affected.
-
-Run backend tests with:
+Run the backend and desktop test suites from the repository root, using a
+dedicated test database and a configured test environment:
 
 ```bash
-cd backend
-php artisan test
+(cd backend && php artisan test)
+(cd desktop && mvn clean test)
 ```
 
-Run the standard desktop test suite with:
+The nine API integration tests require a separately enabled test environment.
+Manual acceptance is tracked independently: 77/77 UI/UX criteria after
+corrective work, 10/10 LAN deployment checks, and 19/19 real Windows
+upgrade checks.
 
-```bash
-cd desktop
-mvn clean test
-```
+See the [detailed feature and validation record](docs/smartatm-features-and-validation.md)
+for historical test counts, UI/UX criteria and the development roadmap.
 
-## UI/UX Validation
+## Documentation
 
-Phase 06.2 manual acceptance results (26 December 2026):
+| Document | Contents |
+| --- | --- |
+| [Feature and validation reference](docs/smartatm-features-and-validation.md) | Detailed features, test history and roadmap |
+| [Release and demonstration guide](docs/smartatm-release-demo.md) | Native packaging, LAN deployment, real upgrade validation |
+| [Release catalog](docs/smartatm-desktop-updates.md) | Manifest signing and publication |
+| [Update checker](docs/smartatm-update-checker.md) | Version metadata and signature verification |
+| [Update manager UI](docs/smartatm-update-manager-ui.md) | Bilingual update presentation |
+| [Update download](docs/smartatm-update-download.md) | Progress, integrity, cancellation and retry |
+| [Update installation](docs/smartatm-update-install.md) | Guarded installer handoff and diagnostics |
+| [Technical debt](desktop/TECHNICAL_DEBT.md) | Known limitations and deferred work |
 
-| Phase | Scope | Validated |
-|---|---|---:|
-| 06.2.A | Shared design system and regression checks | 13/13 |
-| 06.2.B | Banking menu layout | 14/14 |
-| 06.2.C | PIN and balance screens | 16/16 |
-| 06.2.D | Virtual cash workflows and resizing | 19/19 |
-| 06.2.E | Card selection and transaction layout compactness | 15/15 |
-| **Total** | **Original acceptance criteria** | **77/77** |
+## Scope and limitations
 
-The Phase 06.2.E.01 corrective validation passed all nine of its
-additional checks and resolved the remaining Phase 06.2.E criterion.
-These manual acceptance checks are separate from automated test counts.
+SmartATM is a simulator, not a production banking system. The validated
+LAN used HTTP in a controlled demonstration environment; trusted HTTPS
+for all API traffic, release freshness and key-rotation/revocation measures,
+Authenticode signing, and a formal update recovery lifecycle remain future
+work. Persistent reconciliation across process restarts, physical ATM
+peripherals and cash inventory management are outside the MVP.
 
-The final withdrawal and deposit forms, their fixed summaries, and the
-cash collection action were verified as accessible in a standard window.
-The reported validation also covers FR/EN, session expiration, virtual
-banknote operations, and resizing. No functional regression was reported.
-
-## Development Roadmap
-
-- [x] Backend authentication
-- [x] Desktop banking infrastructure
-- [x] Secure desktop authentication
-- [x] Balance consultation
-- [x] Cash withdrawal and virtual cash dispensing
-- [x] Transaction history
-- [x] Virtual cash deposit
-- [x] Final MVP UI/UX improvements
-- [x] Application packaging and distribution (Linux app image, DEB, Windows MSI)
-- [x] Multi-client LAN demonstration
-- [x] Signed release publication and update discovery
-- [x] Verified asynchronous downloads and verbose native installer handoff
-- [x] Actual Windows upgrade (1.1.0 to 1.1.1)
-- [ ] Production transport security, release lifecycle hardening and recovery
-- [ ] Optional persistent offline/reconciliation and hardware simulation improvements
-
-## Development Approach
-
-The project follows an MVP-first development strategy, prioritizing
-functional delivery, transaction integrity, security, and maintainability.
-
-Non-blocking improvements and known limitations are documented in
-[TECHNICAL_DEBT.md](desktop/TECHNICAL_DEBT.md).
-
-## Disclaimer
-
-SmartATM Simulator is an educational and demonstration project.
-
-It does not connect to real banking networks or accept or dispense
-physical cash. All banknotes and banking operations are simulated.
-It is not intended for production banking environments.
+See [Technical debt](desktop/TECHNICAL_DEBT.md) for the full list.
 
 ## Author
 
-Styve Ndabo
+**Styve Ndabo** | Software Engineer, Java & Laravel Developer
 
-Software Engineer | Java & Laravel Developer
+[GitHub profile](https://github.com/Styve7ven)
